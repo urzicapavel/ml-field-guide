@@ -1,0 +1,807 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Machine Learning, Actually — a field guide</title>
+<meta name="description" content="A working guide to machine learning: what it really is, where it is used, how a project actually goes, what the traps are, and what to read next.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,300;1,6..72,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#fbf9f5;
+  --paper-2:#f3efe7;
+  --ink:#191713;
+  --ink-2:#4a443c;
+  --ink-3:#7d7468;
+  --rule:#ddd5c8;
+  --accent:#a3502a;
+  --accent-soft:#f0e2d6;
+  --teal:#2c6159;
+  --teal-soft:#dde8e4;
+  --warn:#8a5a1e;
+  --warn-soft:#f6ecd8;
+  --serif:"Newsreader",Georgia,"Iowan Old Style",serif;
+  --sans:"Inter",system-ui,-apple-system,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --measure:70ch;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--serif);font-size:19px;line-height:1.66;
+  -webkit-font-smoothing:antialiased;
+  font-kerning:normal;
+}
+::selection{background:var(--accent-soft)}
+
+/* ---------- layout ---------- */
+.shell{display:grid;grid-template-columns:minmax(0,1fr);max-width:1180px;margin:0 auto;padding:0 28px}
+@media(min-width:1000px){
+  .shell{grid-template-columns:250px minmax(0,var(--measure));gap:64px;justify-content:center}
+  nav.toc{position:sticky;top:0;height:100vh;overflow-y:auto;padding:56px 0 40px}
+  main{padding:56px 0 120px}
+}
+nav.toc{display:none;font-family:var(--sans);font-size:13px;line-height:1.5}
+@media(min-width:1000px){nav.toc{display:block}}
+nav.toc .brand{font-family:var(--serif);font-size:17px;font-weight:600;letter-spacing:-.01em;margin-bottom:4px;display:block;color:var(--ink);text-decoration:none}
+nav.toc .brand span{display:block;font-family:var(--sans);font-size:11px;font-weight:400;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin-top:6px}
+nav.toc ol{list-style:none;margin:26px 0 0;padding:0;border-left:1px solid var(--rule)}
+nav.toc li{margin:0}
+nav.toc a{display:block;padding:5px 0 5px 14px;margin-left:-1px;border:0;border-left:1px solid transparent;color:var(--ink-2);text-decoration:none;transition:.15s}
+nav.toc a:hover{color:var(--accent);border-left-color:var(--accent)}
+nav.toc a .n{color:var(--ink-3);font-variant-numeric:tabular-nums;margin-right:7px;font-size:11px}
+
+/* ---------- typography ---------- */
+main{padding:40px 0 100px}
+h1,h2,h3,h4{font-family:var(--serif);font-weight:500;letter-spacing:-.015em;line-height:1.15;color:var(--ink)}
+h1{font-size:clamp(2.5rem,5.5vw,4rem);margin:0 0 20px;letter-spacing:-.03em;font-weight:400}
+h2{font-size:clamp(1.65rem,3vw,2.15rem);margin:88px 0 18px;padding-top:26px;border-top:1px solid var(--rule)}
+h3{font-size:1.28rem;margin:44px 0 10px;font-weight:600}
+h4{font-size:1.02rem;margin:30px 0 6px;font-family:var(--sans);font-weight:600;font-size:.82rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+p{margin:0 0 1.15em}
+a{color:var(--accent);text-decoration:none;border-bottom:1px solid rgba(163,80,42,.28)}
+a:hover{border-bottom-color:var(--accent)}
+strong{font-weight:600;color:var(--ink)}
+em{font-style:italic}
+code{font-family:var(--mono);font-size:.83em;background:var(--paper-2);padding:.13em .38em;border-radius:3px;border:1px solid var(--rule)}
+ul,ol{margin:0 0 1.2em;padding-left:1.4em}
+li{margin-bottom:.45em}
+li::marker{color:var(--ink-3)}
+hr{border:0;border-top:1px solid var(--rule);margin:56px 0}
+small{font-size:.8em;color:var(--ink-3)}
+
+.lede{font-size:1.22rem;line-height:1.55;color:var(--ink-2);font-weight:300;max-width:58ch}
+.eyebrow{font-family:var(--sans);font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 22px}
+.byline{font-family:var(--sans);font-size:12.5px;color:var(--ink-3);letter-spacing:.02em;margin-top:34px;padding-top:18px;border-top:1px solid var(--rule)}
+
+/* ---------- blocks ---------- */
+blockquote{margin:1.6em 0;padding:0 0 0 22px;border-left:2px solid var(--accent);color:var(--ink-2);font-style:italic;font-size:1.02em}
+.pull{margin:2.2em 0;padding:26px 30px;background:var(--paper-2);border-radius:2px;font-size:1.1rem;line-height:1.5;font-style:italic;color:var(--ink)}
+.pull p:last-child{margin:0}
+
+.box{border:1px solid var(--rule);border-left:3px solid var(--teal);background:#fff;padding:20px 24px;margin:1.8em 0;border-radius:2px;font-size:.95rem;line-height:1.6}
+.box.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+.box.key{border-left-color:var(--accent);background:var(--accent-soft)}
+.box h5{margin:0 0 8px;font-family:var(--sans);font-size:11px;letter-spacing:.11em;text-transform:uppercase;color:var(--teal);font-weight:600}
+.box.warn h5{color:var(--warn)}
+.box.key h5{color:var(--accent)}
+.box p:last-child,.box ul:last-child{margin-bottom:0}
+
+table{width:100%;border-collapse:collapse;margin:1.6em 0;font-family:var(--sans);font-size:13.5px;line-height:1.45}
+th{text-align:left;font-weight:600;padding:10px 12px 10px 0;border-bottom:1.5px solid var(--ink);color:var(--ink);font-size:12px;letter-spacing:.04em;text-transform:uppercase}
+td{padding:10px 12px 10px 0;border-bottom:1px solid var(--rule);vertical-align:top;color:var(--ink-2)}
+td:first-child{color:var(--ink);font-weight:500}
+tr:last-child td{border-bottom:none}
+
+figure{margin:2.2em 0}
+figure svg{display:block;width:100%;height:auto}
+figcaption{font-family:var(--sans);font-size:12px;color:var(--ink-3);line-height:1.5;margin-top:12px;padding-left:2px}
+figcaption b{color:var(--ink-2);font-weight:600}
+
+.card-num{font-family:var(--sans);font-size:11px;font-weight:600;color:var(--accent);letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}
+
+details{border-bottom:1px solid var(--rule);padding:14px 0}
+details summary{cursor:pointer;font-family:var(--sans);font-size:14.5px;font-weight:500;color:var(--ink);list-style:none;display:flex;justify-content:space-between;align-items:baseline;gap:16px}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:"+";color:var(--accent);font-size:18px;font-weight:400}
+details[open] summary::after{content:"–"}
+details p,details ul{font-size:.94rem;color:var(--ink-2);margin-top:12px}
+
+.grid2{display:grid;gap:26px;margin:1.8em 0}
+@media(min-width:640px){.grid2{grid-template-columns:1fr 1fr}}
+.grid2 > div{border-top:2px solid var(--ink);padding-top:12px}
+.grid2 h5{font-family:var(--sans);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;margin:0 0 8px;color:var(--accent);font-weight:600}
+.grid2 p{font-size:.92rem;margin-bottom:.7em;color:var(--ink-2)}
+
+.step{display:grid;grid-template-columns:44px 1fr;gap:18px;margin:2em 0;padding-bottom:1em;border-bottom:1px solid var(--rule)}
+.step:last-of-type{border-bottom:none}
+.step .k{font-family:var(--sans);font-size:11px;font-weight:600;color:var(--ink-3);padding-top:7px;letter-spacing:.05em}
+.step h3{margin:0 0 8px;font-size:1.15rem;font-weight:600}
+.step p{font-size:.97rem;margin-bottom:.8em}
+.step p:last-child{margin-bottom:0}
+
+footer{margin-top:90px;padding-top:26px;border-top:1px solid var(--rule);font-family:var(--sans);font-size:13px;color:var(--ink-3);line-height:1.7}
+footer a{color:var(--ink-2)}
+.print-only{display:none}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<nav class="toc">
+  <a class="brand" href="#top">Machine Learning, Actually<span>A field guide</span></a>
+  <ol>
+    <li><a href="#what"><span class="n">01</span>What it actually is</a></li>
+    <li><a href="#kinds"><span class="n">02</span>The four kinds</a></li>
+    <li><a href="#map"><span class="n">03</span>The map by data</a></li>
+    <li><a href="#uses"><span class="n">04</span>Where it pays</a></li>
+    <li><a href="#workflow"><span class="n">05</span>How a project goes</a></li>
+    <li><a href="#eval"><span class="n">06</span>Measurement</a></li>
+    <li><a href="#traps"><span class="n">07</span>The ten traps</a></li>
+    <li><a href="#moves"><span class="n">08</span>What moves the needle</a></li>
+    <li><a href="#math"><span class="n">09</span>The math you need</a></li>
+    <li><a href="#path"><span class="n">10</span>The path, priced</a></li>
+    <li><a href="#books"><span class="n">11</span>Books</a></li>
+    <li><a href="#gloss"><span class="n">12</span>Glossary</a></li>
+  </ol>
+</nav>
+
+<main id="top">
+
+<p class="eyebrow">A field guide · 2026</p>
+<h1>Machine Learning,<br>Actually</h1>
+<p class="lede">Not the hype, and not the mathematics of it either. What machine learning really is, where the work actually goes, what breaks, and how to start without wasting a year.</p>
+<p class="byline">Written for someone who can already call an API and wants to understand the machine behind it. ~60 minutes to read, three months to earn.</p>
+
+<h2 id="what" style="border-top:none;padding-top:0;margin-top:64px">What it actually is</h2>
+
+<p>Forget the phrase "artificial intelligence" for a moment. It names a goal, not a technique, and most of the arguments around it dissolve once you look at the technique instead.</p>
+
+<p><strong>Machine learning is fitting a function to examples.</strong> That is the whole idea, and everything else is engineering around it.</p>
+
+<p>Suppose you want a program that decides whether a bank loan will be repaid. A traditional programmer would ask a loan officer for the rules — income above this, debt below that, five years of history — and write them down as <code>if</code> statements. This works until you meet the cases that don't fit, and in lending, most cases don't quite fit. Rules written by hand ossify; the world moves and they don't.</p>
+
+<p>The machine-learning move is different. You gather ten thousand past loans, each with the facts known at the time and the outcome that actually happened. Now there is a function — hidden, unknown, the true relation between applicant and repayment — and you have ten thousand points sampled from it. You choose a flexible formula with adjustable numbers (call them <em>parameters</em>), and you let an algorithm twist those numbers until the formula's outputs match the known outcomes as closely as possible. The formula is not the truth. It is a good enough approximation of the truth, on the region of the world covered by your examples.</p>
+
+<p>That is what "learning" means here, and the word deserves the scare quotes. Nothing is understood. A number is adjusted, many times, in the direction that reduces error.</p>
+
+<figure>
+<svg viewBox="0 0 700 210" role="img" aria-label="The supervised learning loop">
+<defs><marker id="ar" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#7d7468"/></marker></defs>
+<rect x="10" y="70" width="120" height="62" rx="2" fill="#f3efe7" stroke="#ddd5c8"/>
+<text x="70" y="95" text-anchor="middle" font-family="Inter" font-size="11" fill="#191713">examples</text>
+<text x="70" y="112" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#7d7468">x → y</text>
+
+<line x1="132" y1="101" x2="182" y2="101" stroke="#7d7468" stroke-width="1.2" marker-end="url(#ar)"/>
+
+<rect x="184" y="70" width="120" height="62" rx="2" fill="#fff" stroke="#a3502a"/>
+<text x="244" y="95" text-anchor="middle" font-family="Inter" font-size="11" fill="#191713">model</text>
+<text x="244" y="112" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#a3502a">f(x; θ)</text>
+
+<line x1="306" y1="101" x2="356" y2="101" stroke="#7d7468" stroke-width="1.2" marker-end="url(#ar)"/>
+
+<rect x="358" y="70" width="120" height="62" rx="2" fill="#fff" stroke="#ddd5c8"/>
+<text x="418" y="95" text-anchor="middle" font-family="Inter" font-size="11" fill="#191713">prediction</text>
+<text x="418" y="112" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#7d7468">ŷ</text>
+
+<line x1="480" y1="101" x2="530" y2="101" stroke="#7d7468" stroke-width="1.2" marker-end="url(#ar)"/>
+
+<rect x="532" y="70" width="150" height="62" rx="2" fill="#dde8e4" stroke="#2c6159"/>
+<text x="607" y="95" text-anchor="middle" font-family="Inter" font-size="11" fill="#191713">loss vs. truth</text>
+<text x="607" y="112" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#2c6159">L(ŷ, y)</text>
+
+<path d="M607,138 L607,170 L244,170 L244,138" fill="none" stroke="#a3502a" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#ar)"/>
+<text x="425" y="188" text-anchor="middle" font-family="Inter" font-size="10.5" fill="#a3502a">adjust θ to make the loss smaller · repeat</text>
+</svg>
+<figcaption><b>The entire field in one loop.</b> Everything else — deep learning, transformers, reinforcement learning — is a variation on what sits in the boxes: what counts as an example, what shape the model has, and how you measure the gap.</figcaption>
+</figure>
+
+<div class="box key">
+<h5>The one-sentence version</h5>
+<p>A machine-learning system is a guess at a pattern, tuned on examples, that you hope generalises to examples it has never seen. Every design decision you will ever make is aimed at the last part of that sentence.</p>
+</div>
+
+<h3>Why it took off when it did</h3>
+
+<p>None of this is new. Linear regression is two hundred years old; the perceptron dates from 1958; backpropagation was popularised in 1986. What changed is that three things arrived at once.</p>
+
+<p><strong>Data</strong> became abundant and cheap to store. The web put billions of labelled examples — images with captions, text with links, recordings with transcripts — within reach of anyone with a download cable.</p>
+
+<p><strong>Compute</strong> became parallel. Graphics cards were built to multiply matrices for video games; it turned out that multiplying matrices is what training a neural network is. In 2012 a deep network called AlexNet beat the field by a wide margin on the ImageNet image-recognition contest, running on two consumer GPUs. That result is usually treated as the start of the modern era, and not unreasonably: it showed that the theory everyone already had would work, given enough arithmetic.</p>
+
+<p><strong>Architecture</strong> caught up in 2017, when a paper called <em>Attention Is All You Need</em> introduced the transformer. It is worth knowing the name even if you never build one, because the transformer is now the default for text, audio, images, protein sequences and almost everything else. It handles sequences in parallel rather than one step at a time, which is why it could be scaled to sizes that were previously unthinkable.</p>
+
+<p>So the honest history is not "machines became intelligent". It is "the arithmetic became affordable". That framing will keep you sane for the rest of this guide.</p>
+
+<h2 id="kinds">The four kinds</h2>
+
+<p>Almost every machine-learning system you will meet belongs to one of four families, and the family determines what data you need and what question you can ask.</p>
+
+<table>
+<thead><tr><th style="width:22%">Family</th><th style="width:30%">What you have</th><th>What you get</th></tr></thead>
+<tbody>
+<tr><td>Supervised</td><td>Examples with the right answer attached</td><td>A model that predicts the answer for new examples. The workhorse.</td></tr>
+<tr><td>Unsupervised</td><td>Examples with no answers</td><td>Structure: groups, outliers, a compressed representation</td></tr>
+<tr><td>Self-supervised</td><td>Raw data only, but hide part of it from the model</td><td>A general-purpose representation, reusable downstream</td></tr>
+<tr><td>Reinforcement</td><td>A simulator and a score</td><td>A policy: what to do next, given where you are</td></tr>
+</tbody>
+</table>
+
+<h3>Supervised — the workhorse</h3>
+
+<p>You have inputs and known outputs, and you want the mapping. Two flavours, distinguished only by what the output looks like. If the output is a category — fraud / not fraud, cat / dog / tractor — it is <strong>classification</strong>. If it is a number on a scale — tomorrow's temperature, the price of a flat, how many minutes until the next bus — it is <strong>regression</strong>.</p>
+
+<p>Roughly nine tenths of the machine learning that quietly runs the world is supervised, and most of that is tabular: spreadsheets, databases, logs. It is unglamorous and it pays.</p>
+
+<h3>Unsupervised — finding shape without a question</h3>
+
+<p>You have data and no answers. Clustering asks which examples resemble each other (customer segments, near-duplicate listings). Dimensionality reduction asks how to squeeze fifty columns into two without losing much, usually so a human can look at them. Anomaly detection asks which examples resemble nothing else — the transaction that doesn't fit your habits.</p>
+
+<p>Unsupervised methods are genuinely useful and genuinely treacherous, because they will always return an answer. Ask for five clusters and you get five clusters, even if the data has none. There is no ground truth to check against, which makes evaluation mostly judgement.</p>
+
+<h3>Self-supervised — the trick that made modern AI possible</h3>
+
+<p>Here is the idea that changed everything, and it is beautifully simple: labels are expensive, but raw data contains its own labels if you hide part of it.</p>
+
+<p>Take a sentence and delete a word. The missing word is a label you got for free. Take an image and cut it in half; the other half is the label. Take a recording; the next fraction of a second is the label. Train a model to fill in the blank, on billions of examples, and it is forced to build an internal representation of how language, or images, or sound actually work — because you cannot predict the missing word without some grasp of grammar, fact and context.</p>
+
+<p>Then you take that representation and attach a small new head to it, train on your two hundred labelled examples, and get a classifier that would have needed fifty thousand examples from scratch. This is <strong>transfer learning</strong>, and it is now the standard move. It is also — and this is worth sitting with — why the models you call through an API are as good as they are: someone else paid for the labels by constructing them out of the internet.</p>
+
+<h3>Reinforcement — learning from consequences</h3>
+
+<p>No right answer per example, only a score that arrives later. A chess engine doesn't know the correct move at move twelve; it knows whether it won at move ninety. The model is a <em>policy</em>, the thing that decides what to do, and it improves by trying things and adjusting toward whatever produced reward.</p>
+
+<p>RL is powerful where you can simulate cheaply — games, robotics, chip layout, traffic control — and awkward where you can't, because the trial and error is expensive and sometimes unethical. Its modern importance is subtler than the textbooks suggest: the final stage of training a chat model (learning from human preferences about which answer is better) is a form of RL, which is why the acronym reappeared in everyone's vocabulary after 2022.</p>
+
+<h2 id="map">The map, arranged by data</h2>
+
+<p>Most introductions organise the field by algorithm names — SVM, random forest, CNN. That is a bad map for a beginner, because algorithm names are the last thing you should learn. Organise it by <em>what the data looks like</em> instead, and the choice of method mostly follows.</p>
+
+<figure>
+<svg viewBox="0 0 700 300" role="img" aria-label="Map of machine learning by data type">
+<line x1="150" y1="30" x2="150" y2="280" stroke="#ddd5c8"/>
+<text x="0" y="26" font-family="Inter" font-size="10" letter-spacing="1.4" fill="#a3502a">INPUT IS</text>
+
+<circle cx="150" cy="60" r="4" fill="#191713"/>
+<text x="12" y="64" font-family="Inter" font-size="12.5" font-weight="600" fill="#191713">a table</text>
+<line x1="150" y1="60" x2="185" y2="60" stroke="#ddd5c8"/>
+<text x="200" y="57" font-family="Inter" font-size="12" fill="#4a443c">Gradient-boosted trees</text>
+<text x="200" y="74" font-family="Inter" font-size="11" fill="#7d7468">XGBoost · LightGBM · CatBoost · TabPFN</text>
+<text x="200" y="90" font-family="Inter" font-size="10.5" font-style="italic" fill="#2c6159">where most of the money is</text>
+
+<circle cx="150" cy="120" r="4" fill="#191713"/>
+<text x="12" y="124" font-family="Inter" font-size="12.5" font-weight="600" fill="#191713">an image</text>
+<line x1="150" y1="120" x2="185" y2="120" stroke="#ddd5c8"/>
+<text x="200" y="117" font-family="Inter" font-size="12" fill="#4a443c">Convolutional nets, or ViT</text>
+<text x="200" y="134" font-family="Inter" font-size="11" fill="#7d7468">ResNet · EfficientNet · SAM · YOLO</text>
+<text x="200" y="150" font-family="Inter" font-size="10.5" font-style="italic" fill="#2c6159">almost always fine-tuned, never from scratch</text>
+
+<circle cx="150" cy="180" r="4" fill="#191713"/>
+<text x="12" y="184" font-family="Inter" font-size="12.5" font-weight="600" fill="#191713">text</text>
+<line x1="150" y1="180" x2="185" y2="180" stroke="#ddd5c8"/>
+<text x="200" y="177" font-family="Inter" font-size="12" fill="#4a443c">Transformer, then fine-tune or prompt</text>
+<text x="200" y="194" font-family="Inter" font-size="11" fill="#7d7468">BERT-family for labels · decoder LMs for generation</text>
+<text x="200" y="210" font-family="Inter" font-size="10.5" font-style="italic" fill="#2c6159">the field you probably entered through</text>
+
+<circle cx="150" cy="240" r="4" fill="#191713"/>
+<text x="12" y="244" font-family="Inter" font-size="12.5" font-weight="600" fill="#191713">audio &amp; control</text>
+<line x1="150" y1="240" x2="185" y2="240" stroke="#ddd5c8"/>
+<text x="200" y="237" font-family="Inter" font-size="12" fill="#4a443c">Transformers, or RL if there is a simulator</text>
+<text x="200" y="254" font-family="Inter" font-size="11" fill="#7d7468">Whisper · wav2vec · Q-learning, PPO</text>
+<text x="200" y="270" font-family="Inter" font-size="10.5" font-style="italic" fill="#2c6159">small field, high demand</text>
+</svg>
+<figcaption><b>Four rows, one question: what shape is the input?</b> The answer picks your toolkit before you have opened a single tutorial.</figcaption>
+</figure>
+
+<h3>Tabular data — the part nobody tweets about</h3>
+
+<p>If your data is rows and columns, there is one thing to know before anything else, and it will surprise you: <strong>gradient-boosted trees still beat deep learning on typical tabular problems</strong>, and they have for a decade.</p>
+
+<p>This is not folklore. A 2022 benchmark by Grinsztajn, Oyallon and Varoquaux tested 45 datasets with equal tuning budgets and found tree ensembles winning across the board, then explained <em>why</em> — three structural reasons that survive a better architecture:</p>
+
+<ul>
+<li>Trees capture jagged functions. Neural networks have a built-in preference for smooth ones. Real tabular targets are jagged: churn flips at a contract boundary, default risk jumps at a credit-score threshold. When the authors smoothed the targets, the trees got worse and the networks didn't budge — proof that the trees were winning by capturing exactly the irregularity the smoothing erased.</li>
+<li>Trees ignore useless columns, because every split is a feature-selection decision. Networks drown in noise features.</li>
+<li>Trees treat each column as a column. A network sees any linear combination of features as equivalent; a table has no such symmetry, because <em>monthly charges</em> is not interchangeable with a mix of <em>monthly charges</em> and <em>tenure</em>. Rotate the features randomly and the networks win — which tells you the trees were winning by respecting a structure the networks ignored.</li>
+</ul>
+
+<p>There is a real counter-current, and you should know it exists. <strong>Tabular foundation models</strong> — TabPFN, from Hollmann and colleagues, published in <em>Nature</em> in January 2025 — are pre-trained on millions of synthetic tables and then predict your data in a single forward pass, with no training on your data at all. On small tables they are genuinely competitive, sometimes better. But trees still win on large data, on latency, on cost, and on anything with a time dimension. The practical move, in 2026, is: <em>start with LightGBM or XGBoost; try TabPFN when your data is small and your tuning budget is thin; ensemble them when a real decision hangs on the last percent.</em></p>
+
+<div class="box">
+<h5>Why this matters to you</h5>
+<p>If you want a model that <em>does</em> something in a business — predicts who will cancel, which invoice will be late, which machine will fail — you can build it this weekend with scikit-learn, and it will be better than the neural network you would have spent a month on. Tabular is where beginners win fastest, and where most practitioners spend their careers.</p>
+</div>
+
+<h3>Images</h3>
+
+<p>Nobody trains image models from scratch, and you shouldn't either. You take a network that has already seen a hundred million pictures, keep its early layers — which have learned to detect edges, then textures, then shapes — and retrain only the last layer on your few hundred labelled images. This is a morning's work and it produces results that would have been research-grade in 2012.</p>
+
+<p>Know the family names so you can read a paper: <strong>ResNet</strong> (the workhorse, and still a fine baseline), <strong>EfficientNet</strong> (smaller, faster), <strong>YOLO</strong> (real-time object detection — where in the image, not just what), <strong>SAM / Segment Anything</strong> (outlines any object you point at), and <strong>ViT</strong> (vision transformer — an image cut into patches and treated as a sequence of words).</p>
+
+<h3>Text, which you already know from the outside</h3>
+
+<p>Two distinct jobs hide under one name. If you want a <em>label</em> — is this review positive, is this email a complaint, is this clause a liability — you want a BERT-family encoder, fine-tuned. It is small, fast, cheap, runs on a laptop, and beats a large language model on cost by three orders of magnitude. If you want <em>generation</em> — write, summarise, answer — you want a decoder model, and you probably want to call one rather than train one.</p>
+
+<p>The most common mistake made by people who arrived via LLMs is using a twelve-billion-parameter chat model to do a job a 110-million-parameter classifier does better and a hundred times cheaper. Classification is not a conversation.</p>
+
+<h3>Sound and control</h3>
+
+<p>Audio went through the transformer transition too. Whisper, released openly by OpenAI, transcribes speech well enough that transcribing is no longer the interesting problem; the interesting problems are accented speech, overlapping speakers, code-switching mid-sentence, and knowing honestly how well you're doing. If you are drawn to this, note that the demand is real — meeting notes, call analytics, medical scribing, voice agents — and the entry cost is low.</p>
+
+<p>Reinforcement learning lives at the far end: games, robotics, recommendation policies, traffic signals. Expensive to master, occasionally spectacular, rarely the right first project.</p>
+
+<h2 id="uses">Where it actually pays</h2>
+
+<p>Strip out the demos and look at what organisations pay for. The list is shorter and duller than the conference talks suggest.</p>
+
+<div class="grid2">
+<div>
+<h5>Prediction of a number</h5>
+<p>Demand forecasting, inventory, energy load, delivery time, insurance claims. Regression, usually tabular, usually gradient boosting, usually the highest-ROI model in the building.</p>
+</div>
+<div>
+<h5>Prediction of a category</h5>
+<p>Fraud, churn, creditworthiness, spam, medical triage, quality control on a production line. Classification; the same tools; the money is in the metric, not the model.</p>
+</div>
+<div>
+<h5>Ranking</h5>
+<p>Search results, recommendations, feed ordering. A distinct problem: you don't want the best item, you want the best <em>order</em>, and the metric is about the whole list.</p>
+</div>
+<div>
+<h5>Perception</h5>
+<p>Reading text off a photograph, counting objects on a shelf, spotting a defect on a weld, detecting a crack in a pipe. Narrow, well-labelled, hugely profitable.</p>
+</div>
+<div>
+<h5>Language work</h5>
+<p>Sorting tickets, extracting fields from contracts, summarising, translating, answering from a document set. Mostly now a matter of calling a model and — the hard part — measuring whether it was right.</p>
+</div>
+<div>
+<h5>Anomaly and novelty</h5>
+<p>Machines that fail in ways nobody wrote a rule for, transactions that don't fit a pattern, network intrusions. The modelling is easy; the false-alarm rate is the product.</p>
+</div>
+</div>
+
+<p>Notice what is <em>not</em> on the list: anything requiring the model to be right about the world in general. Every entry above is narrow, measurable, and repetitive — the three conditions that make machine learning worth doing. Where those conditions fail, the honest answer is usually a rule, a form, or a human.</p>
+
+<div class="box warn">
+<h5>When not to use it</h5>
+<p>If a simple rule gets you 95% of the value, ship the rule. If you cannot measure success, do not start — you will not know whether you finished. If a mistake is catastrophic and undetectable, be careful. And if the pattern is a business decision rather than a natural regularity — "we want to prioritise these customers" — that is a policy, and dressing it as a model just hides the choice inside a black box where nobody can argue with it.</p>
+</div>
+
+<h2 id="workflow">How a project actually goes</h2>
+
+<p>Every tutorial shows you the fun part: import data, call <code>fit()</code>, print a score. Real projects spend most of their hours somewhere else entirely. Here is the honest shape of one, with the proportion of effort each step typically takes.</p>
+
+<div class="step">
+<div class="k">01</div>
+<div>
+<h3>Frame the question</h3>
+<p>Not "can we use AI here" but "what decision improves if this prediction is good, and by how much". Write down the decision, the person making it, and what they do differently when the model says yes. If you cannot finish that sentence, stop — this step kills more projects than any technical failure, and it costs nothing to do.</p>
+<p>Then translate it into an ML problem: what is one example, what is the input, what exactly is the output, and what would a <em>useless</em> model score. That last number is your floor, and you need it before you start.</p>
+</div>
+</div>
+
+<div class="step">
+<div class="k">02</div>
+<div>
+<h3>Get and look at the data</h3>
+<p>Open it. Plot the distributions. Count the missing values. Read twenty rows by hand. Half the discoveries that save a project happen here — a column that is really an ID, a date range that doesn't cover what you assumed, a label that was assigned months after the fact and therefore leaks the future.</p>
+<p>Ask where the labels came from and who assigned them. Labels are the most expensive thing in the project and the most likely to be wrong. A model trained on noisy labels will learn the noise faithfully and confidently.</p>
+</div>
+</div>
+
+<div class="step">
+<div class="k">03</div>
+<div>
+<h3>Split before you touch anything</h3>
+<p>Carve off a test set — 20% of the data, randomly, or by time if the data is temporal — and then do not look at it. Not once. Every decision you make after looking at it is a decision that has been quietly fitted to it, and your final score becomes a lie told with technical confidence.</p>
+<p>This is the single most violated rule in the field, and the violations are almost never deliberate. It is why the discipline has to be mechanical: split first, seal it, and only unseal at the end.</p>
+</div>
+</div>
+
+<div class="step">
+<div class="k">04</div>
+<div>
+<h3>Build a stupid baseline</h3>
+<p>Predict the most common class. Predict last month's value. Fit a single logistic regression. Get a number on the table before you build anything clever.</p>
+<p>You need this because a score means nothing alone. "92% accuracy" is impressive until you learn that 92% of the data is one class and the model learned to always say that. The baseline is the sentence that gives the number its meaning.</p>
+</div>
+</div>
+
+<div class="step">
+<div class="k">05</div>
+<div>
+<h3>Engineer the features, then choose a model</h3>
+<p>In that order, and the order is not arbitrary. A mediocre model on good features beats a good model on raw columns, nearly always, and especially on tabular data. Ask what a domain expert would notice: the ratio between two columns, the days since the last event, whether the value is unusual for that customer.</p>
+<p>Only then pick a model family — gradient boosting for tables, a fine-tuned pretrained net for images and text. Try two, not ten.</p>
+</div>
+</div>
+
+<div class="step">
+<div class="k">06</div>
+<div>
+<h3>Tune, cross-validate, and stop</h3>
+<p>Use k-fold cross-validation on the training set to get a stable estimate that isn't hostage to one lucky split. Tune the few hyperparameters that matter (depth, learning rate, regularisation) and resist the rest. Then stop — this is where projects go to die, in an infinite loop of small gains that are really noise.</p>
+</div>
+</div>
+
+<div class="step">
+<div class="k">07</div>
+<div>
+<h3>Open the sealed set, once</h3>
+<p>Score the final model on the test set. That number is the truth, and it will be lower than your cross-validation score, and that is normal and informative. If it is <em>much</em> lower, you have a leak or a distribution shift, and you go back to step 2 rather than tuning until it looks better.</p>
+</div>
+</div>
+
+<div class="step">
+<div class="k">08</div>
+<div>
+<h3>Look at the errors, one by one</h3>
+<p>Print fifty wrong predictions and read them. This is called <strong>error analysis</strong>, it takes an afternoon, and it is the most underrated activity in the field. You will find a category of failure nobody anticipated — a subgroup, a bad label, a column that means something different after a certain date — and fixing it will beat a month of hyperparameter search.</p>
+</div>
+</div>
+
+<div class="step">
+<div class="k">09</div>
+<div>
+<h3>Ship it, then watch it rot</h3>
+<p>Models do not stay correct. The world moves, the inputs shift, the definitions behind the labels change. A model is a perishable good: it needs a schedule for retraining, a way to notice when its inputs stop looking like its training data, and a plan for what happens when it is wrong and someone is harmed.</p>
+<p>None of this is glamorous. All of it is the job.</p>
+</div>
+</div>
+
+<div class="box key">
+<h5>The proportions, roughly</h5>
+<p>On a real project: framing and data work take 60–70% of the time. Model selection and tuning take 15%. Evaluation and error analysis take 10%. Deployment and monitoring take the rest, and then keep taking it forever.</p>
+</div>
+
+<h2 id="eval">Measurement, which is where the field is actually decided</h2>
+
+<p>If you remember one chapter of this guide, make it this one. Two people with the same data and the same model will produce very different systems, and the difference is almost entirely in how well they measure.</p>
+
+<h3>Accuracy is a liar</h3>
+
+<p>Suppose a disease affects one person in a thousand, and you build a test that says "healthy" to everyone. It is correct 99.9% of the time and useless. This is not a paradox; it is what accuracy does when classes are unbalanced, which is the normal condition of the world. Fraud is rare. Crashes are rare. Defects are rare. The interesting cases are always the rare ones.</p>
+
+<p>So you need two numbers, and their names are worth memorising because they will come up in every conversation you ever have about a classifier.</p>
+
+<ul>
+<li><strong>Precision</strong> — of everything the model flagged, what fraction was genuinely positive. High precision means: when it cries wolf, there is a wolf.</li>
+<li><strong>Recall</strong> (or sensitivity) — of everything genuinely positive, what fraction did the model catch. High recall means: few wolves get past.</li>
+</ul>
+
+<p>They trade against each other. Lower the threshold and you catch more wolves but cry wolf more often. The right balance is not a technical question — it depends on what a miss costs versus what a false alarm costs, which is a question about the world, not about the model. A cancer screen and a spam filter should not have the same threshold, even with identical models.</p>
+
+<figure>
+<svg viewBox="0 0 700 250" role="img" aria-label="Confusion matrix for a spam filter">
+<text x="0" y="14" font-family="Inter" font-size="10" letter-spacing="1.2" fill="#7d7468">MODEL SAYS →</text>
+<text x="150" y="42" text-anchor="middle" font-family="Inter" font-size="11.5" font-weight="600" fill="#191713">spam</text>
+<text x="330" y="42" text-anchor="middle" font-family="Inter" font-size="11.5" font-weight="600" fill="#191713">not spam</text>
+
+<text x="0" y="100" font-family="Inter" font-size="11.5" font-weight="600" fill="#191713">is spam</text>
+<rect x="100" y="62" width="120" height="56" fill="#dde8e4" stroke="#2c6159"/>
+<text x="160" y="88" text-anchor="middle" font-family="Inter" font-size="11" fill="#191713">true positive</text>
+<text x="160" y="104" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#2c6159">caught</text>
+<rect x="250" y="62" width="160" height="56" fill="#f6ecd8" stroke="#8a5a1e"/>
+<text x="330" y="88" text-anchor="middle" font-family="Inter" font-size="11" fill="#191713">false negative</text>
+<text x="330" y="104" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#8a5a1e">spam in your inbox</text>
+
+<text x="0" y="170" font-family="Inter" font-size="11.5" font-weight="600" fill="#191713">is not</text>
+<rect x="100" y="132" width="120" height="56" fill="#f6ecd8" stroke="#8a5a1e"/>
+<text x="160" y="158" text-anchor="middle" font-family="Inter" font-size="11" fill="#191713">false positive</text>
+<text x="160" y="174" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#8a5a1e">lost email</text>
+<rect x="250" y="132" width="160" height="56" fill="#dde8e4" stroke="#2c6159"/>
+<text x="330" y="158" text-anchor="middle" font-family="Inter" font-size="11" fill="#191713">true negative</text>
+<text x="330" y="174" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#2c6159">correctly quiet</text>
+
+<text x="460" y="88" font-family="Inter" font-size="11" fill="#4a443c">precision = TP / (TP + FP)</text>
+<text x="460" y="108" font-family="Inter" font-size="11" fill="#4a443c">recall = TP / (TP + FN)</text>
+<text x="460" y="158" font-family="Inter" font-size="11" fill="#4a443c">f1 = harmonic mean</text>
+<text x="460" y="178" font-family="Inter" font-size="11" fill="#4a443c">of the two</text>
+</svg>
+<figcaption><b>Four outcomes, not two.</b> Once you see the table, "how accurate is it" becomes the wrong question — the useful question is which of the two error boxes you can least afford.</figcaption>
+</figure>
+
+<h3>Which number to report</h3>
+
+<table>
+<thead><tr><th style="width:26%">Situation</th><th>Report</th></tr></thead>
+<tbody>
+<tr><td>Balanced classes, equal costs</td><td>Accuracy is fine. Enjoy it; it is rare.</td></tr>
+<tr><td>Rare positive class</td><td>Precision and recall, separately. Then a single number (F1) only if someone insists.</td></tr>
+<tr><td>Ranking, or a tunable threshold</td><td>ROC-AUC, or better PR-AUC when positives are rare.</td></tr>
+<tr><td>Probabilities matter</td><td>Log loss or Brier score. Are the 70% predictions right 70% of the time?</td></tr>
+<tr><td>Regression</td><td>MAE if outliers are noise; RMSE if large errors hurt more. Always alongside the mean baseline.</td></tr>
+<tr><td>Anything generative</td><td>Nothing standard works. Build an evaluation set by hand and read outputs. This is the actual work.</td></tr>
+</tbody>
+</table>
+
+<h3>Cross-validation, in one paragraph</h3>
+
+<p>One train/test split gives you a number that depends on which rows happened to land where. Cut the training data into five parts, train five times holding out a different part each time, and average: that is 5-fold cross-validation. It gives you an estimate <em>and</em> a spread, and the spread is the part people forget. If fold scores are 0.81, 0.79, 0.80, 0.55, 0.82, your model is not an 0.80 model — something is wrong with one slice of your data, and that is more interesting than the average.</p>
+
+<div class="box warn">
+<h5>The trap in cross-validation</h5>
+<p>Every preprocessing step that learns from data — scaling, imputing missing values, selecting features, encoding categories — must be fitted <em>inside</em> each fold, not before the split. If you scale the whole dataset and then split, information from the test rows has already reached the model. The score will be beautiful and meaningless. In scikit-learn, this is what <code>Pipeline</code> exists to prevent.</p>
+</div>
+
+<h2 id="traps">The ten traps</h2>
+
+<p>These are not beginner mistakes in the sense of being embarrassing. They are the ways experienced people fail, in the same order of frequency, which is why they are worth memorising as a checklist rather than learning by humiliation.</p>
+
+<details>
+<summary>1 · Data leakage — the score that cannot be real</summary>
+<p>Your model scores 0.98 and you are delighted; in production it scores 0.61. Somewhere, information that will not be available at prediction time has leaked into training.</p>
+<p>Three classic forms. <strong>Target leakage</strong>: a column derived from the outcome — a "resolution" field on a cancelled contract. <strong>Temporal leakage</strong>: a random split on time-series data, so the model trains on the future and predicts the past. <strong>Preprocessing leakage</strong>: scaling or imputing before splitting, so test statistics contaminate training.</p>
+<p><em>The fix:</em> for every feature, ask "would I have this value, in this exact form, at the moment I need the prediction?" If the answer is no, delete it. Split by time when time matters.</p>
+</details>
+
+<details>
+<summary>2 · Optimising a metric that is not the goal</summary>
+<p>The team maximises click-through and the product gets worse, because clicks are not satisfaction. The metric is a proxy, and proxies drift away from what they stand for.</p>
+<p><em>The fix:</em> before training, write down the decision the model improves and the outcome you care about; then check that the metric moves together with that outcome on data you already have.</p>
+</details>
+
+<details>
+<summary>3 · No baseline, so no scale</summary>
+<p>A bare number is not a result. "78% F1" is good or bad only relative to the trivial solution.</p>
+<p><em>The fix:</em> always report the dumbest sensible model alongside. The gap between them is your actual achievement; the number alone is decoration.</p>
+</details>
+
+<details>
+<summary>4 · Tuning against the test set</summary>
+<p>You evaluate, adjust, evaluate, adjust — thirty times. Each adjustment is a small piece of information about the test set entering your choices. Your final score is now optimistic by an amount you cannot measure.</p>
+<p><em>The fix:</em> a validation set or cross-validation for all decisions, a sealed test set used exactly once, and a discipline of counting how many times you looked.</p>
+</details>
+
+<details>
+<summary>5 · Class imbalance handled by ignoring it</summary>
+<p>99% negatives. The model achieves 99% by always saying "negative", and you ship a machine that does nothing while reporting excellence.</p>
+<p><em>The fix:</em> look at the confusion matrix, not the accuracy. Then choose — class weights, threshold tuning, resampling — and say which you chose and why.</p>
+</details>
+
+<details>
+<summary>6 · Assuming the future looks like the past</summary>
+<p>Every model is trained on history and deployed into a slightly different world. Prices change, a pandemic happens, a UI redesign alters user behaviour, a supplier changes its packaging and your image classifier quietly degrades.</p>
+<p><em>The fix:</em> monitor input distributions, not just accuracy — accuracy you only learn about when it is already too late. And retrain on a schedule you actually keep.</p>
+</details>
+
+<details>
+<summary>7 · Too many features, too little data</summary>
+<p>Five hundred columns, three hundred rows. The model finds patterns, because with enough columns you can always fit anything. They are noise, and they vanish in production.</p>
+<p><em>The fix:</em> the rule of thumb is a dozen or so examples per feature before you trust a linear model, far more for anything flexible. Reduce the columns, or get more rows. There is no third option.</p>
+</details>
+
+<details>
+<summary>8 · Treating predictions as facts</summary>
+<p>A probability of 0.83 does not mean "will default". It means "in the population the model was trained on, about 83 of 100 such people defaulted". Ship it as a number, and people will read it as a verdict.</p>
+<p><em>The fix:</em> show uncertainty, calibrate the probabilities so they mean what they say, and design the human process around "the model suggests", not "the model decided".</p>
+</details>
+
+<details>
+<summary>9 · Chasing the last percent</summary>
+<p>The model goes from 0.91 to 0.913 and three weeks vanish. Somewhere in those weeks a data-cleaning bug, an unexamined subgroup, or a labelling error was waiting.</p>
+<p><em>The fix:</em> error analysis beats tuning, nearly always. Read the wrong answers before you touch a hyperparameter.</p>
+</details>
+
+<details>
+<summary>10 · Forgetting who the errors land on</summary>
+<p>A model that is 95% accurate overall can be 70% accurate for one group of people, and if that group is the one being denied loans or flagged by police, the aggregate number is a scandal waiting to be published.</p>
+<p><em>The fix:</em> break every evaluation down by subgroup before you ship. The question is not "is it good on average" but "where is it bad, and who is standing there".</p>
+</details>
+
+<h2 id="moves">What actually moves the needle</h2>
+
+<p>If you watch experienced practitioners, they spend their effort in a very particular order — and it is roughly the reverse of the order the tutorials teach.</p>
+
+<h4>The hierarchy of gains</h4>
+
+<figure>
+<svg viewBox="0 0 700 250" role="img" aria-label="Hierarchy of things that improve a model">
+<rect x="0" y="20" width="700" height="34" fill="#a3502a"/>
+<text x="14" y="42" font-family="Inter" font-size="12" font-weight="600" fill="#fff">Better data &amp; better labels</text>
+<text x="686" y="42" text-anchor="end" font-family="Inter" font-size="11" fill="#f0e2d6">usually 5–20× the gain</text>
+
+<rect x="28" y="62" width="644" height="34" fill="#c0714a"/>
+<text x="42" y="84" font-family="Inter" font-size="12" font-weight="600" fill="#fff">Better features</text>
+<text x="658" y="84" text-anchor="end" font-family="Inter" font-size="11" fill="#f7e8dd">often 2–5×</text>
+
+<rect x="56" y="104" width="588" height="34" fill="#2c6159"/>
+<text x="70" y="126" font-family="Inter" font-size="12" font-weight="600" fill="#fff">Better model family</text>
+<text x="630" y="126" text-anchor="end" font-family="Inter" font-size="11" fill="#cfe0da">sometimes 1.5×</text>
+
+<rect x="84" y="146" width="532" height="34" fill="#6f8f89"/>
+<text x="98" y="168" font-family="Inter" font-size="12" font-weight="600" fill="#fff">Hyperparameter tuning</text>
+<text x="602" y="168" text-anchor="end" font-family="Inter" font-size="11" fill="#dbe7e3">a few percent</text>
+
+<rect x="112" y="188" width="476" height="34" fill="#b9b0a2"/>
+<text x="126" y="210" font-family="Inter" font-size="12" font-weight="600" fill="#fff">A different architecture</text>
+<text x="574" y="210" text-anchor="end" font-family="Inter" font-size="11" fill="#f2eee8">almost never the answer</text>
+
+<text x="350" y="244" text-anchor="middle" font-family="Inter" font-size="10.5" font-style="italic" fill="#7d7468">width ≈ typical share of total improvement</text>
+</svg>
+<figcaption><b>The order beginners learn, inverted.</b> Tutorials start at the bottom because it is easy to teach. Practitioners start at the top because that is where the result lives.</figcaption>
+</figure>
+
+<h3>Tips worth having in your hands</h3>
+
+<p><strong>Pick one number and defend it.</strong> A single metric you optimise, and one or two guards you watch so you don't wreck something else. A model optimised against six metrics simultaneously is optimised against none.</p>
+
+<p><strong>Start simple and add complexity only when it earns its place.</strong> Logistic regression first. If a 400-tree ensemble beats it by 0.4%, you have learned that your features are doing the work and you can ship the simple thing.</p>
+
+<p><strong>Feature engineering is not dead.</strong> Ratios, differences, time-since-last-event, rolling averages, counts-in-a-window, "is this value unusual for this entity". These win competitions and they win business problems, and they require knowing what the columns mean — which is why domain knowledge beats model choice.</p>
+
+<p><strong>Let the machine do the boring part.</strong> For tabular data, don't hand-tune XGBoost from scratch; run a small random or Bayesian search over depth, learning rate, and regularisation, then stop. Optuna, or scikit-learn's <code>RandomizedSearchCV</code>, is enough.</p>
+
+<p><strong>Ensembling is the cheapest last percent.</strong> Average the predictions of three decent models from different families and you will usually beat the best of them. It costs inference time; it buys stability.</p>
+
+<p><strong>Seed everything and record it.</strong> Same data, same code, different run, different score. Log the seed, the library versions, the data hash, and the exact split. Future-you will be grateful, and so will whoever has to reproduce your result.</p>
+
+<p><strong>Keep a decision log.</strong> One line per experiment: what you changed, the score, what you concluded. Half of machine learning is remembering what you already tried, and the other half is not fooling yourself about it.</p>
+
+<p><strong>Balance the classes or the threshold, not your conscience.</strong> Resampling changes the base rate the model sees; threshold tuning changes the operating point. Both are legitimate. They are not the same thing, and mixing them up makes your probabilities meaningless.</p>
+
+<p><strong>When in doubt, more data.</strong> This sounds like a joke and it is the most reliable trick in the field. Two thousand well-labelled examples will beat a cleverer architecture on eight hundred every single time.</p>
+
+<div class="box">
+<h5>A habit that separates the good from the excellent</h5>
+<p>Before training anything, write the sentence you want to be able to say at the end: <em>"In production, this model will catch about 70% of fraudulent claims while flagging fewer than 3% of honest ones, and it will be right about 60% of the time for new customers."</em> If you cannot write that sentence, you do not yet know what you are building.</p>
+</div>
+
+<h2 id="math">The math you actually need</h2>
+
+<p>You need less than the courses imply, and more than the "just call the library" crowd admits. Here is the honest minimum, in the order it becomes useful.</p>
+
+<p><strong>Vectors and matrices.</strong> A dataset is a matrix. A prediction is a dot product. That is genuinely most of what you need — the geometry of "similarity" is a dot product, and everything from nearest-neighbours to attention is built out of it. 3Blue1Brown's <em>Essence of Linear Algebra</em> series gives you this in three hours, visually, better than any textbook.</p>
+
+<p><strong>Derivatives, as directions.</strong> You do not need to differentiate by hand. You need to know that a derivative says "which way is downhill, and how steep", and that a gradient is the same idea in many dimensions at once. Training is walking downhill on a surface whose height is your error. That single image explains gradient descent, learning rate, local minima, momentum, and most of the vocabulary.</p>
+
+<p><strong>Probability and statistics.</strong> This is the one to take seriously, and it is the one most beginners skip. Means, variance, distributions, sampling, conditional probability, Bayes' theorem, confidence intervals. Everything in evaluation is statistics: is this model really better, or did I get lucky with the split? If you cannot answer that, you are guessing with a spreadsheet.</p>
+
+<p><strong>What you can safely defer:</strong> measure theory, differential equations, the proofs behind backpropagation, anything involving the word "manifold". Come back for them when a specific problem makes you curious. Learning math because it might be needed is how people spend a year reading and never building.</p>
+
+<h3>The one idea worth understanding properly</h3>
+
+<p><strong>Bias and variance</strong> — the tension that governs everything you will do.</p>
+
+<figure>
+<svg viewBox="0 0 700 240" role="img" aria-label="Bias-variance tradeoff curve">
+<line x1="60" y1="20" x2="60" y2="190" stroke="#ddd5c8"/>
+<line x1="60" y1="190" x2="640" y2="190" stroke="#ddd5c8"/>
+<text x="70" y="212" font-family="Inter" font-size="11" fill="#7d7468">model complexity →</text>
+<text x="60" y="14" font-family="Inter" font-size="11" fill="#7d7468">error</text>
+
+<path d="M60,55 C160,52 230,48 300,52" fill="none" stroke="#2c6159" stroke-width="2"/>
+<path d="M60,150 C200,80 320,50 430,48 C520,50 590,80 640,140" fill="none" stroke="#a3502a" stroke-width="2"/>
+<path d="M60,40 C180,58 300,74 430,100" fill="none" stroke="#7d7468" stroke-width="1.6" stroke-dasharray="5 4"/>
+<path d="M60,170 C200,95 320,70 640,44" fill="none" stroke="#8a5a1e" stroke-width="1.6" stroke-dasharray="5 4"/>
+
+<text x="615" y="150" font-family="Inter" font-size="11" fill="#a3502a">test error</text>
+<text x="450" y="92" font-family="Inter" font-size="11" fill="#7d7468">training error</text>
+<text x="66" y="46" font-family="Inter" font-size="10.5" fill="#2c6159">underfitting</text>
+<text x="560" y="70" font-family="Inter" font-size="10.5" fill="#8a5a1e">overfitting</text>
+
+<line x1="400" y1="46" x2="400" y2="190" stroke="#191713" stroke-width="1" stroke-dasharray="2 3"/>
+<text x="406" y="182" font-family="Inter" font-size="10" fill="#191713">sweet spot</text>
+</svg>
+<figcaption><b>Both curves matter, and the gap between them is the lesson.</b> A model that is bad on training data is <em>underfitting</em> — too simple, or badly trained. A model that is excellent on training and poor on test is <em>overfitting</em> — it memorised instead of generalising. Your whole job is the gap, not either curve.</figcaption>
+</figure>
+
+<p><strong>Underfitting</strong> is a model too rigid for the pattern: it does badly everywhere. The cure is more capacity, better features, or a longer training run.</p>
+
+<p><strong>Overfitting</strong> is a model too flexible: it learns the noise in your particular sample, including the accidents. The cure is more data, simpler models, regularisation (a penalty for complexity), or early stopping (halt when validation stops improving).</p>
+
+<p>Almost every technique you will read about — dropout, weight decay, data augmentation, pruning, ensembles — is a different answer to the same question: <em>how do I let the model be flexible without letting it memorise?</em> Once you see that, the toolbox stops looking like a list of tricks and starts looking like a single idea with many implementations.</p>
+
+<h2 id="path">The path, priced</h2>
+
+<p>A realistic sequence for someone who can already write code — which, reading your repositories, you can. Times assume evenings and weekends.</p>
+
+<table>
+<thead><tr><th style="width:34%">Stage</th><th style="width:16%">Time</th><th>What you do</th></tr></thead>
+<tbody>
+<tr><td>Just enough math</td><td>2–3 weeks</td><td>3Blue1Brown linear algebra; Khan Academy statistics. Stop as soon as it stops being fun — return when a problem demands it.</td></tr>
+<tr><td>The data stack</td><td>1–2 weeks</td><td>NumPy, pandas, Matplotlib. Not tutorials — take a CSV you care about and answer three questions with it.</td></tr>
+<tr><td>Core ML, properly</td><td>6–8 weeks</td><td>One real course, finished. Andrew Ng's Machine Learning Specialization is still the standard spine; Google's ML Crash Course is the short version.</td></tr>
+<tr><td>Build algorithms by hand</td><td>1 week</td><td>Linear regression, k-nearest-neighbours, and a decision tree in pure NumPy. Optional, and the highest-leverage optional thing on this list.</td></tr>
+<tr><td>Your first real project</td><td>2–4 weeks</td><td>Tabular, your own data, end to end, deployed somewhere a human can click it. Kaggle's <em>Intermediate ML</em> covers the pitfalls you will hit.</td></tr>
+<tr><td>Deep learning</td><td>4–6 weeks</td><td>fast.ai's <em>Practical Deep Learning for Coders</em> — top-down, build first, theory later. PyTorch, not TensorFlow.</td></tr>
+<tr><td>Transformers, from the inside</td><td>4–8 weeks</td><td>Karpathy's <em>Neural Networks: Zero to Hero</em> builds a working GPT in code. Nothing else teaches attention as well.</td></tr>
+<tr><td>Evaluation and shipping</td><td>ongoing</td><td>The part nobody teaches and everybody needs. Build an eval set by hand for one project and you will understand more than a course would give you.</td></tr>
+</tbody>
+</table>
+
+<h3>What it costs</h3>
+
+<p>Less than people fear, in money. More than people expect, in evenings.</p>
+
+<ul>
+<li><strong>Learning: €0.</strong> Every resource above is free. Google Colab has a free tier with a GPU.</li>
+<li><strong>A comfortable setup: €10/month.</strong> Colab Pro is $9.99 for 100 compute units; a small VPS to host a demo is €4–5.</li>
+<li><strong>Renting a GPU by the hour: €0.30–1.</strong> RunPod lists an RTX 4090 at about $0.34/hour on its community cloud (~$0.89 secure) as of late 2026. A weekend of serious training is a few euros.</li>
+<li><strong>Fine-tuning a small pretrained model: under €30.</strong> A 7–8B parameter model with LoRA takes 1.5–3 hours on one rented GPU.</li>
+<li><strong>Serving a language model continuously: €150–400/month.</strong> This is the bill that surprises people. A GPU must stay awake; an idle GPU costs the same as a busy one.</li>
+</ul>
+
+<div class="box">
+<h5>The rule about hardware</h5>
+<p>Do not buy a GPU to learn machine learning. Rent one for two hours when you need it, at a euro, and keep your laptop for everything else. The single most common waste of money in this field is a graphics card bought by someone who then discovered that all the interesting work happens in pandas.</p>
+</div>
+
+<h2 id="books">Books, if you want them on paper</h2>
+
+<p>Four, in the order I would actually read them, with the edition that matters — because in this field the wrong edition is a different book.</p>
+
+<p><strong>Aurélien Géron, <em>Hands-On Machine Learning with Scikit-Learn, Keras, and TensorFlow</em>, 3rd edition (O'Reilly, 2022).</strong> The best single book for someone who codes. Part I on classical ML is worth the price on its own and is the part most people skip. Make sure you buy the third edition — it is the one with the chapter on attention and transformers; the second edition predates them and you will find it in every second-hand listing.</p>
+
+<p><strong>Sebastian Raschka, Yuxi Liu &amp; Vahid Mirjalili, <em>Machine Learning with PyTorch and Scikit-Learn</em> (Packt, 2022).</strong> The PyTorch-first companion. Chapter 16 covers transformers and fine-tuning BERT, which is exactly the job you will actually have.</p>
+
+<p><strong>Sebastian Raschka, <em>Build a Large Language Model (From Scratch)</em> (Manning, 2024).</strong> Implements attention and a GPT-class model without leaning on a library. Read this after Karpathy's videos if you want the same knowledge in prose.</p>
+
+<p><strong>Chip Huyen, <em>Designing Machine Learning Systems</em> (O'Reilly, 2022).</strong> Not about models. About everything around them: data pipelines, drift, deployment, monitoring, the reasons projects fail after the notebook works. Read it before your first production job, not after.</p>
+
+<p>If you want the statistics properly rather than by osmosis, <em>An Introduction to Statistical Learning</em> (James, Witten, Hastie, Tibshirani) is free as a PDF from the authors and is the gentlest serious treatment there is.</p>
+
+<h3>Who to read as you go</h3>
+
+<p>Andrej Karpathy for the inside of neural networks, explained at the level of code. Jeremy Howard for the top-down practical route. Andrew Ng for the clean conceptual spine. StatQuest (Josh Starmer) for any single method you suddenly need to understand in ten minutes — his decision tree and gradient boosting videos are better than most textbooks. Sebastian Raschka's newsletter for what is actually happening this month rather than this decade.</p>
+
+<h2 id="gloss">Glossary</h2>
+
+<p>The words that will be thrown at you, in one line each. Where the term looks familiar and means something else, that is marked — those are the ones that cost people weeks.</p>
+
+<details><summary>Feature, label, example</summary><p><strong>Feature</strong> — an input column. <strong>Label</strong> — the answer you are learning to predict. <strong>Example</strong> (or <em>sample</em>, or <em>instance</em>) — one row: features plus label. In images, the pixels are the features and nothing else.</p></details>
+
+<details><summary>Parameters vs. hyperparameters</summary><p>Parameters are what the model learns — the numbers inside, adjusted by training. Hyperparameters are what <em>you</em> choose — tree depth, learning rate, number of layers. Confusing them is the most common vocabulary error in the field.</p></details>
+
+<details><summary>Loss, cost, objective</summary><p>The number measuring how wrong the model is. Training is the process of making it smaller. Slightly different conventions between communities; treat them as synonyms.</p></details>
+
+<details><summary>Gradient descent, learning rate, epoch, batch</summary><p>Walk downhill on the loss surface (<strong>gradient descent</strong>), in steps whose size you set (<strong>learning rate</strong> — too big and you overshoot, too small and you never arrive). One pass over the data is an <strong>epoch</strong>; a chunk of it processed at once is a <strong>batch</strong>.</p></details>
+
+<details><summary>Overfitting / underfitting / generalisation</summary><p>Memorising the training data / failing to learn even that / performing well on data never seen. Generalisation is the only thing you actually want.</p></details>
+
+<details><summary>Regularisation</summary><p>Any penalty that discourages complexity. L2 (weights), L1 (sparsity), dropout (randomly ignoring neurons), early stopping (halt when validation degrades). One idea, many costumes.</p></details>
+
+<details><summary>Validation set vs. test set</summary><p>Validation: used repeatedly for decisions. Test: touched once, at the end. Collapsing the two is how honest people publish dishonest numbers.</p></details>
+
+<details><summary>Data leakage</summary><p>Information in training that will not exist at prediction time — the future, the outcome, or the test set itself. Produces beautiful scores and useless models.</p></details>
+
+<details><summary>Embedding</summary><p>A list of numbers representing a thing — a word, an image, a user — positioned so that similar things are near each other. The universal currency of modern ML: search, recommendation, clustering, and RAG are all embedding arithmetic.</p></details>
+
+<details><summary>Transfer learning / fine-tuning</summary><p>Starting from a model trained on a large general corpus and adapting it to your small specific one. <strong>Fine-tuning</strong> continues training on your data; <strong>LoRA</strong> does it by training only a small add-on matrix, which is why it fits on one GPU.</p></details>
+
+<details><summary>Transformer, attention, token, context window</summary><p>The dominant architecture since 2017. <strong>Attention</strong> lets each element weigh every other element, so meaning is computed from relations rather than position. A <strong>token</strong> is a word-fragment — the unit models actually read. The <strong>context window</strong> is how many tokens it can hold at once.</p></details>
+
+<details><summary>Inference vs. training</summary><p>Training: adjust the parameters, once, expensively. Inference: use the trained model, repeatedly, cheaply. They have completely different cost profiles — which is why the first is a project and the second is a subscription.</p></details>
+
+<details><summary>Precision, recall, F1, AUC</summary><p>Of the flagged, how many were right / of the real ones, how many were caught / harmonic mean of the two / how well the model ranks positives above negatives across all thresholds. Choose based on which error hurts.</p></details>
+
+<details><summary>⚠ "Model"</summary><p>In everyday speech, a person's mental picture of the world. Here, a saved set of numbers. When a paper says "the model understands", it means "the numbers produce the right outputs for the inputs we tested". Do not let the ordinary word smuggle in the ordinary meaning.</p></details>
+
+<details><summary>⚠ "Learning"</summary><p>Not comprehension. Parameter adjustment in the direction of lower error. This is worth saying plainly because the metaphor does an enormous amount of unearned work in public discussion.</p></details>
+
+<details><summary>⚠ "Training"</summary><p>Not teaching. Running the same arithmetic over the same examples many times, slightly changing numbers each pass. Nothing is explained to the model; it is fitted.</p></details>
+
+<details><summary>⚠ "Prediction"</summary><p>Not prophecy. An output from a fitted function. It can be a probability, a category, a number, or the next token — but it is always conditional on the data the model was fitted to.</p></details>
+
+<hr>
+
+<p class="pull">A last thing, since you asked how to build a mental picture rather than how to pass an exam. The picture that has held up for me is not the brain, and not the factory. It is the map.</p>
+
+<p>A model is a map of some territory, drawn from a finite number of survey points. It is useful exactly to the extent that it is honest about being a map — a cheap, lossy, useful stand-in for ground you have not walked. Every failure in this guide is a failure of that honesty. Leakage is a map that includes the future. Overfitting is a map so detailed in one village that it is wrong everywhere else. Distribution shift is an old map of a coastline that has since moved. And the confidence of a model with no error bars is the confidence of a cartographer who never left the room.</p>
+
+<p>The people who are good at this are not the ones who know the most algorithms. They are the ones who never stop asking: <em>where did this map come from, what is it good for, and what happens when I walk off its edge?</em></p>
+
+<footer>
+<p><strong>Machine Learning, Actually</strong> — a field guide. Written December 2026.</p>
+<p>Claims about 2026 benchmarks follow the published sources: Grinsztajn, Oyallon &amp; Varoquaux, <em>Why do tree-based models still outperform deep learning on typical tabular data?</em> (NeurIPS 2022, arXiv:2207.08815); Hollmann et al., <em>Accurate predictions on small data with a tabular foundation model</em> (Nature, January 2025); Vaswani et al., <em>Attention Is All You Need</em> (2017). GPU and subscription prices checked December 2026 and will drift — treat them as magnitudes, not quotes.</p>
+<p>Corrections welcome. If something here is wrong, it is wrong in public, which is the useful kind.</p>
+</footer>
+
+</main>
+</div>
+</body>
+</html>
