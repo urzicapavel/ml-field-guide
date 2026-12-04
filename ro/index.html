@@ -1,0 +1,806 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Machine Learning, pe bune — un ghid de teren</title>
+<meta name="description" content="Un ghid de lucru despre machine learning: ce este de fapt, unde se folosește, cum merge un proiect în realitate, care sunt capcanele și ce să citești mai departe.">
+<link rel="alternate" hreflang="en" href="https://urzicapavel.github.io/ml-field-guide/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,300;1,6..72,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#fbf9f5;
+  --paper-2:#f3efe7;
+  --ink:#191713;
+  --ink-2:#4a443c;
+  --ink-3:#7d7468;
+  --rule:#ddd5c8;
+  --accent:#a3502a;
+  --accent-soft:#f0e2d6;
+  --teal:#2c6159;
+  --teal-soft:#dde8e4;
+  --warn:#8a5a1e;
+  --warn-soft:#f6ecd8;
+  --serif:"Newsreader",Georgia,"Iowan Old Style",serif;
+  --sans:"Inter",system-ui,-apple-system,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --measure:70ch;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--serif);font-size:19px;line-height:1.66;
+  -webkit-font-smoothing:antialiased;
+  font-kerning:normal;
+  hyphens:auto;
+}
+::selection{background:var(--accent-soft)}
+
+.shell{display:grid;grid-template-columns:minmax(0,1fr);max-width:1180px;margin:0 auto;padding:0 28px}
+@media(min-width:1000px){
+  .shell{grid-template-columns:250px minmax(0,var(--measure));gap:64px;justify-content:center}
+  nav.toc{position:sticky;top:0;height:100vh;overflow-y:auto;padding:56px 0 40px}
+  main{padding:56px 0 120px}
+}
+nav.toc{display:none;font-family:var(--sans);font-size:13px;line-height:1.5}
+@media(min-width:1000px){nav.toc{display:block}}
+nav.toc .brand{font-family:var(--serif);font-size:17px;font-weight:600;letter-spacing:-.01em;margin-bottom:4px;display:block;color:var(--ink);text-decoration:none}
+nav.toc .brand span{display:block;font-family:var(--sans);font-size:11px;font-weight:400;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin-top:6px}
+nav.toc ol{list-style:none;margin:26px 0 0;padding:0;border-left:1px solid var(--rule)}
+nav.toc li{margin:0}
+nav.toc a{display:block;padding:5px 0 5px 14px;margin-left:-1px;border:0;border-left:1px solid transparent;color:var(--ink-2);text-decoration:none;transition:.15s}
+nav.toc a:hover{color:var(--accent);border-left-color:var(--accent)}
+nav.toc a .n{color:var(--ink-3);font-variant-numeric:tabular-nums;margin-right:7px;font-size:11px}
+.lang{margin-top:28px;font-family:var(--sans);font-size:12px;letter-spacing:.03em}
+.lang a{color:var(--ink-3);text-decoration:none;border-bottom:1px dotted var(--rule)}
+.lang a:hover{color:var(--accent)}
+
+main{padding:40px 0 100px}
+h1,h2,h3,h4{font-family:var(--serif);font-weight:500;letter-spacing:-.015em;line-height:1.15;color:var(--ink)}
+h1{font-size:clamp(2.4rem,5.5vw,3.9rem);margin:0 0 20px;letter-spacing:-.03em;font-weight:400}
+h2{font-size:clamp(1.6rem,3vw,2.1rem);margin:88px 0 18px;padding-top:26px;border-top:1px solid var(--rule)}
+h3{font-size:1.26rem;margin:44px 0 10px;font-weight:600}
+h4{font-family:var(--sans);font-weight:600;font-size:.82rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);margin:30px 0 6px}
+p{margin:0 0 1.15em}
+a{color:var(--accent);text-decoration:none;border-bottom:1px solid rgba(163,80,42,.28)}
+a:hover{border-bottom-color:var(--accent)}
+strong{font-weight:600;color:var(--ink)}
+code{font-family:var(--mono);font-size:.83em;background:var(--paper-2);padding:.13em .38em;border-radius:3px;border:1px solid var(--rule)}
+ul,ol{margin:0 0 1.2em;padding-left:1.4em}
+li{margin-bottom:.45em}
+li::marker{color:var(--ink-3)}
+hr{border:0;border-top:1px solid var(--rule);margin:56px 0}
+
+.lede{font-size:1.2rem;line-height:1.55;color:var(--ink-2);font-weight:300;max-width:58ch}
+.eyebrow{font-family:var(--sans);font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 22px}
+.byline{font-family:var(--sans);font-size:12.5px;color:var(--ink-3);letter-spacing:.02em;margin-top:34px;padding-top:18px;border-top:1px solid var(--rule)}
+
+blockquote{margin:1.6em 0;padding:0 0 0 22px;border-left:2px solid var(--accent);color:var(--ink-2);font-style:italic;font-size:1.02em}
+.pull{margin:2.2em 0;padding:26px 30px;background:var(--paper-2);border-radius:2px;font-size:1.08rem;line-height:1.5;font-style:italic;color:var(--ink)}
+.pull p:last-child{margin:0}
+
+.box{border:1px solid var(--rule);border-left:3px solid var(--teal);background:#fff;padding:20px 24px;margin:1.8em 0;border-radius:2px;font-size:.95rem;line-height:1.6}
+.box.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+.box.key{border-left-color:var(--accent);background:var(--accent-soft)}
+.box h5{margin:0 0 8px;font-family:var(--sans);font-size:11px;letter-spacing:.11em;text-transform:uppercase;color:var(--teal);font-weight:600}
+.box.warn h5{color:var(--warn)}
+.box.key h5{color:var(--accent)}
+.box p:last-child,.box ul:last-child{margin-bottom:0}
+
+table{width:100%;border-collapse:collapse;margin:1.6em 0;font-family:var(--sans);font-size:13.5px;line-height:1.45}
+th{text-align:left;font-weight:600;padding:10px 12px 10px 0;border-bottom:1.5px solid var(--ink);color:var(--ink);font-size:12px;letter-spacing:.04em;text-transform:uppercase}
+td{padding:10px 12px 10px 0;border-bottom:1px solid var(--rule);vertical-align:top;color:var(--ink-2)}
+td:first-child{color:var(--ink);font-weight:500}
+tr:last-child td{border-bottom:none}
+
+figure{margin:2.2em 0}
+figure svg{display:block;width:100%;height:auto}
+figcaption{font-family:var(--sans);font-size:12px;color:var(--ink-3);line-height:1.5;margin-top:12px;padding-left:2px}
+figcaption b{color:var(--ink-2);font-weight:600}
+
+details{border-bottom:1px solid var(--rule);padding:14px 0}
+details summary{cursor:pointer;font-family:var(--sans);font-size:14.5px;font-weight:500;color:var(--ink);list-style:none;display:flex;justify-content:space-between;align-items:baseline;gap:16px}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:"+";color:var(--accent);font-size:18px;font-weight:400}
+details[open] summary::after{content:"–"}
+details p,details ul{font-size:.94rem;color:var(--ink-2);margin-top:12px}
+
+.grid2{display:grid;gap:26px;margin:1.8em 0}
+@media(min-width:640px){.grid2{grid-template-columns:1fr 1fr}}
+.grid2 > div{border-top:2px solid var(--ink);padding-top:12px}
+.grid2 h5{font-family:var(--sans);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;margin:0 0 8px;color:var(--accent);font-weight:600}
+.grid2 p{font-size:.92rem;margin-bottom:.7em;color:var(--ink-2)}
+
+.step{display:grid;grid-template-columns:44px 1fr;gap:18px;margin:2em 0;padding-bottom:1em;border-bottom:1px solid var(--rule)}
+.step:last-of-type{border-bottom:none}
+.step .k{font-family:var(--sans);font-size:11px;font-weight:600;color:var(--ink-3);padding-top:7px;letter-spacing:.05em}
+.step h3{margin:0 0 8px;font-size:1.14rem;font-weight:600}
+.step p{font-size:.97rem;margin-bottom:.8em}
+.step p:last-child{margin-bottom:0}
+
+footer{margin-top:90px;padding-top:26px;border-top:1px solid var(--rule);font-family:var(--sans);font-size:13px;color:var(--ink-3);line-height:1.7}
+footer a{color:var(--ink-2)}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<nav class="toc">
+  <a class="brand" href="#top">Machine Learning, pe bune<span>Un ghid de teren</span></a>
+  <ol>
+    <li><a href="#ce"><span class="n">01</span>Ce este, de fapt</a></li>
+    <li><a href="#feluri"><span class="n">02</span>Cele patru feluri</a></li>
+    <li><a href="#harta"><span class="n">03</span>Harta, după date</a></li>
+    <li><a href="#folos"><span class="n">04</span>Unde chiar merită</a></li>
+    <li><a href="#proiect"><span class="n">05</span>Cum merge un proiect</a></li>
+    <li><a href="#masura"><span class="n">06</span>Măsurarea</a></li>
+    <li><a href="#capcane"><span class="n">07</span>Zece capcane</a></li>
+    <li><a href="#parghii"><span class="n">08</span>Ce schimbă rezultatul</a></li>
+    <li><a href="#mate"><span class="n">09</span>Matematica necesară</a></li>
+    <li><a href="#drum"><span class="n">10</span>Drumul, cu prețuri</a></li>
+    <li><a href="#carti"><span class="n">11</span>Cărți</a></li>
+    <li><a href="#glosar"><span class="n">12</span>Glosar</a></li>
+  </ol>
+  <p class="lang"><a href="../index.html">Read in English →</a></p>
+</nav>
+
+<main id="top">
+
+<p class="eyebrow">Un ghid de teren · 2026</p>
+<h1>Machine Learning,<br>pe bune</h1>
+<p class="lede">Nu hype-ul, și nici matematica din spate. Ce este de fapt machine learning, unde se duce cu adevărat munca, ce se strică, și cum să începi fără să pierzi un an.</p>
+<p class="byline">Scris pentru cineva care știe deja să cheme un API și vrea să înțeleagă mașinăria din spate. Cam o oră de citit, trei luni până să meriți.</p>
+
+<h2 id="ce" style="border-top:none;padding-top:0;margin-top:64px">Ce este, de fapt</h2>
+
+<p>Dă deoparte pentru un moment sintagma „inteligență artificială”. Numește o țintă, nu o tehnică, și majoritatea certurilor din jurul ei se dizolvă dacă te uiți la tehnică.</p>
+
+<p><strong>Machine learning înseamnă să potrivești o funcție pe exemple.</strong> Asta e toată ideea, iar restul este inginerie în jurul ei.</p>
+
+<p>Să zicem că vrei un program care decide dacă un credit bancar va fi rambursat. Un programator clasic i-ar cere unui analist de credite regulile — venit peste atât, datorii sub atât, cinci ani de istoric — și le-ar scrie ca niște instrucțiuni <code>if</code>. Funcționează până dai de cazurile care nu se potrivesc, iar în creditare majoritatea cazurilor nu se potrivesc chiar bine. Regulile scrise de mână se osifică; lumea se mișcă, ele nu.</p>
+
+<p>Mutarea machine learning-ului e alta. Aduni zece mii de credite din trecut, fiecare cu faptele cunoscute la momentul respectiv și cu rezultatul care s-a întâmplat de fapt. Acum există o funcție — ascunsă, necunoscută, relația adevărată dintre solicitant și rambursare — și ai zece mii de puncte eșantionate din ea. Alegi o formulă flexibilă cu numere reglabile (să le spunem <em>parametri</em>) și lași un algoritm să răsucească numerele alea până când rezultatele formulei se potrivesc cât mai bine cu rezultatele cunoscute. Formula nu este adevărul. Este o aproximare suficient de bună a adevărului, pe regiunea de lume acoperită de exemplele tale.</p>
+
+<p>Asta înseamnă „învățare” aici, și cuvântul merită ghilimelele. Nu se înțelege nimic. Un număr este ajustat, de multe ori, în direcția care reduce eroarea.</p>
+
+<figure>
+<svg viewBox="0 0 700 210" role="img" aria-label="Bucla învățării supervizate">
+<defs><marker id="ar" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#7d7468"/></marker></defs>
+<rect x="10" y="70" width="120" height="62" rx="2" fill="#f3efe7" stroke="#ddd5c8"/>
+<text x="70" y="95" text-anchor="middle" font-family="Inter" font-size="11" fill="#191713">exemple</text>
+<text x="70" y="112" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#7d7468">x → y</text>
+
+<line x1="132" y1="101" x2="182" y2="101" stroke="#7d7468" stroke-width="1.2" marker-end="url(#ar)"/>
+
+<rect x="184" y="70" width="120" height="62" rx="2" fill="#fff" stroke="#a3502a"/>
+<text x="244" y="95" text-anchor="middle" font-family="Inter" font-size="11" fill="#191713">model</text>
+<text x="244" y="112" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#a3502a">f(x; θ)</text>
+
+<line x1="306" y1="101" x2="356" y2="101" stroke="#7d7468" stroke-width="1.2" marker-end="url(#ar)"/>
+
+<rect x="358" y="70" width="120" height="62" rx="2" fill="#fff" stroke="#ddd5c8"/>
+<text x="418" y="95" text-anchor="middle" font-family="Inter" font-size="11" fill="#191713">predicție</text>
+<text x="418" y="112" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#7d7468">ŷ</text>
+
+<line x1="480" y1="101" x2="530" y2="101" stroke="#7d7468" stroke-width="1.2" marker-end="url(#ar)"/>
+
+<rect x="532" y="70" width="150" height="62" rx="2" fill="#dde8e4" stroke="#2c6159"/>
+<text x="607" y="95" text-anchor="middle" font-family="Inter" font-size="11" fill="#191713">eroarea față de adevăr</text>
+<text x="607" y="112" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#2c6159">L(ŷ, y)</text>
+
+<path d="M607,138 L607,170 L244,170 L244,138" fill="none" stroke="#a3502a" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#ar)"/>
+<text x="425" y="188" text-anchor="middle" font-family="Inter" font-size="10.5" fill="#a3502a">ajustează θ ca eroarea să scadă · repetă</text>
+</svg>
+<figcaption><b>Tot domeniul, într-o singură buclă.</b> Restul — deep learning, transformere, reinforcement learning — sunt variațiuni pe ce stă în căsuțe: ce contează drept exemplu, ce formă are modelul, și cum măsori diferența.</figcaption>
+</figure>
+
+<div class="box key">
+<h5>Versiunea într-o propoziție</h5>
+<p>Un sistem de machine learning este o presupunere despre un tipar, reglată pe exemple, despre care speri că se generalizează la exemple pe care nu le-a văzut niciodată. Fiecare decizie de proiectare pe care o vei lua vreodată țintește ultima parte a propoziției.</p>
+</div>
+
+<h3>De ce a explodat atunci când a explodat</h3>
+
+<p>Nimic din toate acestea nu e nou. Regresia liniară are două sute de ani; perceptronul datează din 1958; backpropagation a fost popularizat în 1986. Ce s-a schimbat e că trei lucruri au sosit deodată.</p>
+
+<p><strong>Datele</strong> au devenit abundente și ieftine de stocat. Webul a pus miliarde de exemple etichetate — imagini cu descrieri, texte cu linkuri, înregistrări cu transcrieri — la îndemâna oricui cu un cablu de download.</p>
+
+<p><strong>Puterea de calcul</strong> a devenit paralelă. Plăcile video erau construite ca să înmulțească matrici pentru jocuri; s-a dovedit că înmulțirea matricilor este exact ce face antrenarea unei rețele neuronale. În 2012 o rețea profundă numită AlexNet a spulberat competiția la concursul de recunoaștere de imagini ImageNet, rulând pe două plăci video de consum. Rezultatul e tratat de obicei ca începutul erei moderne, nu fără motiv: a arătat că teoria pe care toată lumea o avea deja funcționează, dacă îi dai destulă aritmetică.</p>
+
+<p><strong>Arhitectura</strong> a recuperat în 2017, când o lucrare numită <em>Attention Is All You Need</em> a introdus transformerul. Merită să reții numele chiar dacă nu vei construi unul, pentru că transformerul e acum implicitul pentru text, sunet, imagini, secvențe de proteine și aproape orice altceva. Tratează secvențele în paralel, nu pas cu pas, și de asta a putut fi scalat la dimensiuni de neconceput înainte.</p>
+
+<p>Deci istoria onestă nu sună „mașinile au devenit inteligente”. Sună „aritmetica a devenit accesibilă”. Cadrul ăsta te va ține sănătos la cap pentru tot restul ghidului.</p>
+
+<h2 id="feluri">Cele patru feluri</h2>
+
+<p>Aproape orice sistem de machine learning pe care îl vei întâlni aparține uneia dintre patru familii, iar familia decide de ce date ai nevoie și ce întrebare poți pune.</p>
+
+<table>
+<thead><tr><th style="width:22%">Familia</th><th style="width:30%">Ce ai</th><th>Ce obții</th></tr></thead>
+<tbody>
+<tr><td>Supervizat</td><td>Exemple cu răspunsul corect atașat</td><td>Un model care prezice răspunsul pentru exemple noi. Calul de povară.</td></tr>
+<tr><td>Nesupervizat</td><td>Exemple fără răspunsuri</td><td>Structură: grupuri, valori atipice, o reprezentare comprimată</td></tr>
+<tr><td>Auto-supervizat</td><td>Doar date brute, dar ascunzi o parte de model</td><td>O reprezentare generală, reutilizabilă mai departe</td></tr>
+<tr><td>Prin întărire</td><td>Un simulator și un scor</td><td>O politică: ce să faci în continuare, dat fiind unde ești</td></tr>
+</tbody>
+</table>
+
+<h3>Supervizat — calul de povară</h3>
+
+<p>Ai intrări și ieșiri cunoscute, și vrei maparea. Două variante, deosebite doar prin ce arată ieșirea. Dacă ieșirea e o categorie — fraudă / nu fraudă, pisică / câine / tractor — este <strong>clasificare</strong>. Dacă e un număr pe o scală — temperatura de mâine, prețul unui apartament, câte minute până la următorul autobuz — este <strong>regresie</strong>.</p>
+
+<p>Cam nouă zecimi din machine learning-ul care conduce lumea în surdină este supervizat, și cea mai mare parte din el este tabelar: foi de calcul, baze de date, loguri. E nespectaculos și plătește.</p>
+
+<h3>Nesupervizat — să găsești formă fără întrebare</h3>
+
+<p>Ai date și niciun răspuns. Clusteringul întreabă ce exemple se aseamănă între ele (segmente de clienți, anunțuri aproape identice). Reducerea dimensionalității întreabă cum strivești cincizeci de coloane în două fără să pierzi prea mult, de obicei ca să poată privi un om la ele. Detectarea anomaliilor întreabă ce exemple nu seamănă cu nimic altceva — tranzacția care nu se potrivește cu obiceiurile tale.</p>
+
+<p>Metodele nesupervizate sunt cu adevărat utile și cu adevărat trădătoare, pentru că vor întoarce mereu un răspuns. Cere cinci grupuri și primești cinci grupuri, chiar dacă datele nu au niciunul. Nu există un adevăr de referință față de care să verifici, ceea ce face evaluarea în cea mai mare parte o chestiune de judecată.</p>
+
+<h3>Auto-supervizat — trucul care a făcut posibilă AI-ul modern</h3>
+
+<p>Iată ideea care a schimbat totul, și e frumos de simplă: etichetele sunt scumpe, dar datele brute conțin propriile etichete dacă ascunzi o parte din ele.</p>
+
+<p>Ia o propoziție și șterge un cuvânt. Cuvântul lipsă e o etichetă primită gratis. Ia o imagine și taie-o în două; cealaltă jumătate e eticheta. Ia o înregistrare; fracțiunea următoare de secundă e eticheta. Antrenează un model să completeze spațiul liber, pe miliarde de exemple, și e forțat să construiască o reprezentare internă a modului în care funcționează de fapt limba, sau imaginile, sau sunetul — pentru că nu poți prezice cuvântul lipsă fără ceva înțelegere a gramaticii, a faptelor și a contextului.</p>
+
+<p>Apoi iei reprezentarea aceea și îi atașezi un cap mic nou, antrenat pe cele două sute de exemple etichetate ale tale, și obții un clasificator care ar fi avut nevoie de cincizeci de mii de exemple dacă pornea de la zero. Aceasta este <strong>transfer learning</strong>, și e mutarea standard de azi. Este și — și merită să stai puțin cu asta — motivul pentru care modelele pe care le chemezi prin API sunt atât de bune: altcineva a plătit pentru etichete construindu-le din internet.</p>
+
+<h3>Prin întărire — învățarea din consecințe</h3>
+
+<p>Niciun răspuns corect pe exemplu, doar un scor care sosește mai târziu. Un motor de șah nu știe mutarea corectă la mutarea doisprezece; știe dacă a câștigat la mutarea nouăzeci. Modelul este o <em>politică</em>, lucrul care decide ce să facă, și se îmbunătățește încercând și ajustându-se spre ce a produs recompensă.</p>
+
+<p>RL e puternic unde poți simula ieftin — jocuri, robotică, așezarea circuitelor, controlul traficului — și incomod unde nu poți, pentru că încercarea și eroarea e scumpă și uneori lipsită de etică. Importanța lui modernă e mai subtilă decât sugerează manualele: etapa finală de antrenare a unui model de chat (învățarea din preferințele oamenilor despre care răspuns e mai bun) este o formă de RL, de unde reapariția acronimului în vocabularul tuturor după 2022.</p>
+
+<h2 id="harta">Harta, aranjată după date</h2>
+
+<p>Majoritatea introducerilor organizează domeniul după numele algoritmilor — SVM, random forest, CNN. E o hartă proastă pentru un începător, pentru că numele algoritmilor sunt ultimul lucru pe care ar trebui să-l înveți. Organizează-l după <em>ce arată datele</em>, și alegerea metodei urmează aproape singură.</p>
+
+<figure>
+<svg viewBox="0 0 700 300" role="img" aria-label="Harta machine learning după tipul de date">
+<line x1="150" y1="30" x2="150" y2="280" stroke="#ddd5c8"/>
+<text x="0" y="26" font-family="Inter" font-size="10" letter-spacing="1.4" fill="#a3502a">INTRAREA E</text>
+
+<circle cx="150" cy="60" r="4" fill="#191713"/>
+<text x="12" y="64" font-family="Inter" font-size="12.5" font-weight="600" fill="#191713">un tabel</text>
+<line x1="150" y1="60" x2="185" y2="60" stroke="#ddd5c8"/>
+<text x="200" y="57" font-family="Inter" font-size="12" fill="#4a443c">Arbori cu gradient boosting</text>
+<text x="200" y="74" font-family="Inter" font-size="11" fill="#7d7468">XGBoost · LightGBM · CatBoost · TabPFN</text>
+<text x="200" y="90" font-family="Inter" font-size="10.5" font-style="italic" fill="#2c6159">unde sunt cei mai mulți bani</text>
+
+<circle cx="150" cy="120" r="4" fill="#191713"/>
+<text x="12" y="124" font-family="Inter" font-size="12.5" font-weight="600" fill="#191713">o imagine</text>
+<line x1="150" y1="120" x2="185" y2="120" stroke="#ddd5c8"/>
+<text x="200" y="117" font-family="Inter" font-size="12" fill="#4a443c">Rețele convoluționale, sau ViT</text>
+<text x="200" y="134" font-family="Inter" font-size="11" fill="#7d7468">ResNet · EfficientNet · SAM · YOLO</text>
+<text x="200" y="150" font-family="Inter" font-size="10.5" font-style="italic" fill="#2c6159">aproape mereu adaptate, niciodată de la zero</text>
+
+<circle cx="150" cy="180" r="4" fill="#191713"/>
+<text x="12" y="184" font-family="Inter" font-size="12.5" font-weight="600" fill="#191713">text</text>
+<line x1="150" y1="180" x2="185" y2="180" stroke="#ddd5c8"/>
+<text x="200" y="177" font-family="Inter" font-size="12" fill="#4a443c">Transformer, apoi adaptare sau prompt</text>
+<text x="200" y="194" font-family="Inter" font-size="11" fill="#7d7468">familia BERT pentru etichete · LM decoder pentru generare</text>
+<text x="200" y="210" font-family="Inter" font-size="10.5" font-style="italic" fill="#2c6159">domeniul pe unde ai intrat probabil</text>
+
+<circle cx="150" cy="240" r="4" fill="#191713"/>
+<text x="12" y="244" font-family="Inter" font-size="12.5" font-weight="600" fill="#191713">sunet, control</text>
+<line x1="150" y1="240" x2="185" y2="240" stroke="#ddd5c8"/>
+<text x="200" y="237" font-family="Inter" font-size="12" fill="#4a443c">Transformere, sau RL dacă există simulator</text>
+<text x="200" y="254" font-family="Inter" font-size="11" fill="#7d7468">Whisper · wav2vec · Q-learning, PPO</text>
+<text x="200" y="270" font-family="Inter" font-size="10.5" font-style="italic" fill="#2c6159">domeniu mic, cerere mare</text>
+</svg>
+<figcaption><b>Patru rânduri, o singură întrebare: ce formă are intrarea?</b> Răspunsul îți alege trusa de unelte înainte să fi deschis vreun tutorial.</figcaption>
+</figure>
+
+<h3>Date tabelare — partea despre care nu tuitează nimeni</h3>
+
+<p>Dacă datele tale sunt rânduri și coloane, e un lucru de știut înainte de orice altceva, și te va surprinde: <strong>arborii cu gradient boosting bat și azi deep learning-ul pe probleme tabelare obișnuite</strong>, și o fac de un deceniu.</p>
+
+<p>Nu e folclor. Un benchmark din 2022 — Grinsztajn, Oyallon și Varoquaux — a testat 45 de seturi de date cu bugete egale de reglaj și a găsit ansamblurile de arbori câștigând pe toată linia, apoi a explicat <em>de ce</em>: trei motive structurale care rezistă la o arhitectură mai bună.</p>
+
+<ul>
+<li>Arborii prind funcții „dințate”. Rețelele neuronale au o preferință încorporată pentru cele netede. Țintele tabelare reale sunt dințate: abandonul se schimbă brusc la o limită de contract, riscul de neplată sare la un prag de scoring. Când autorii au netezit țintele, arborii s-au înrăutățit, iar rețelele nu s-au clintit — dovada că arborii câștigau exact prin neregularitatea pe care netezirea o ștergea.</li>
+<li>Arborii ignoră coloanele inutile, pentru că fiecare split e o decizie de selecție de caracteristici. Rețelele se îneacă în caracteristici zgomot.</li>
+<li>Arborii tratează fiecare coloană ca o coloană. O rețea vede orice combinație liniară de caracteristici ca echivalentă; un tabel nu are o asemenea simetrie, pentru că <em>factura lunară</em> nu e interschimbabilă cu un amestec de <em>factură lunară</em> și <em>vechime</em>. Rotește aleatoriu caracteristicile și rețelele câștigă — semn că arborii câștigau respectând o structură pe care rețelele o ignorau.</li>
+</ul>
+
+<p>Există un curent contrar real, și ar trebui să știi că există. <strong>Modelele fundamentale tabelare</strong> — TabPFN, de la Hollmann și colegii, publicat în <em>Nature</em> în ianuarie 2025 — sunt pre-antrenate pe milioane de tabele sintetice și apoi prezic datele tale într-o singură trecere, fără nicio antrenare pe datele tale. Pe tabele mici sunt cu adevărat competitive, uneori mai bune. Dar arborii câștigă încă pe date mari, pe latență, pe cost și pe orice are o dimensiune temporală. Mutarea practică, în 2026, este: <em>începe cu LightGBM sau XGBoost; încearcă TabPFN când datele sunt puține și bugetul de reglaj e subțire; combină-le când de ultimul procent depinde o decizie reală.</em></p>
+
+<div class="box">
+<h5>De ce te privește</h5>
+<p>Dacă vrei un model care <em>face</em> ceva într-o afacere — prezice cine va pleca, ce factură va fi plătită întârziat, ce utilaj se va strica — îl poți construi în acest weekend cu scikit-learn, și va fi mai bun decât rețeaua neuronală pe care ai fi pierdut o lună. Tabelarul e locul unde începătorii câștigă cel mai repede, și unde majoritatea practicienilor își petrec cariera.</p>
+</div>
+
+<h3>Imagini</h3>
+
+<p>Nimeni nu antrenează modele de imagini de la zero, și nici tu n-ar trebui. Iei o rețea care a văzut deja o sută de milioane de poze, păstrezi straturile ei de la început — care au învățat să detecteze muchii, apoi texturi, apoi forme — și reantrenezi doar ultimul strat pe cele câteva sute de imagini etichetate ale tale. E o muncă de o dimineață și produce rezultate care în 2012 ar fi fost de nivel științific.</p>
+
+<p>Reține numele familiilor ca să poți citi o lucrare: <strong>ResNet</strong> (calul de povară, încă o referință bună), <strong>EfficientNet</strong> (mai mică, mai rapidă), <strong>YOLO</strong> (detecție de obiecte în timp real — unde în imagine, nu doar ce), <strong>SAM / Segment Anything</strong> (conturează orice obiect spre care arăți) și <strong>ViT</strong> (vision transformer — o imagine tăiată în pătrățele și tratată ca o secvență de cuvinte).</p>
+
+<h3>Text, pe care îl știi deja din exterior</h3>
+
+<p>Două sarcini distincte se ascund sub un singur nume. Dacă vrei o <em>etichetă</em> — recenzia e pozitivă, emailul e o reclamație, clauza e o răspundere — vrei un encoder din familia BERT, adaptat. E mic, rapid, ieftin, rulează pe un laptop și bate un model lingvistic mare la cost de o mie de ori. Dacă vrei <em>generare</em> — scrie, rezumă, răspunde — vrei un model decoder, și probabil vrei să chemi unul, nu să antrenezi unul.</p>
+
+<p>Greșeala cea mai frecventă a celor veniți prin LLM-uri este să folosească un model de chat cu douăsprezece miliarde de parametri pentru o treabă pe care un clasificator cu 110 milioane o face mai bine și de o sută de ori mai ieftin. Clasificarea nu e o conversație.</p>
+
+<h3>Sunet și control</h3>
+
+<p>Și audio a trecut prin tranziția la transformere. Whisper, lansat deschis de OpenAI, transcrie vorbirea suficient de bine încât transcrierea nu mai e problema interesantă; problemele interesante sunt accentul, vorbitorii care se suprapun, alternarea limbilor în aceeași frază și știința onestă de a ști cât de bine te descurci. Dacă te atrage, notează că cererea e reală — note de ședință, analiza apelurilor, dictare medicală, agenți vocali — iar costul de intrare e mic.</p>
+
+<p>Reinforcement learning stă la celălalt capăt: jocuri, robotică, politici de recomandare, semafoare. Scump de stăpânit, spectaculos ocazional, rareori proiectul potrivit pentru început.</p>
+
+<h2 id="folos">Unde chiar merită</h2>
+
+<p>Dă la o parte demonstrațiile și uită-te la ce plătesc organizațiile. Lista e mai scurtă și mai plictisitoare decât sugerează conferințele.</p>
+
+<div class="grid2">
+<div>
+<h5>Prezicerea unui număr</h5>
+<p>Prognoza cererii, stocuri, consum de energie, timp de livrare, daune de asigurare. Regresie, de obicei tabelară, de obicei gradient boosting, de obicei modelul cu cel mai bun raport cost-beneficiu din clădire.</p>
+</div>
+<div>
+<h5>Prezicerea unei categorii</h5>
+<p>Fraudă, abandon, bonitate, spam, triaj medical, control al calității pe linia de producție. Clasificare; aceleași unelte; banii sunt în metrică, nu în model.</p>
+</div>
+<div>
+<h5>Ordonare</h5>
+<p>Rezultate de căutare, recomandări, ordinea feedului. O problemă distinctă: nu vrei elementul cel mai bun, vrei <em>ordinea</em> cea mai bună, iar metrica privește lista întreagă.</p>
+</div>
+<div>
+<h5>Percepție</h5>
+<p>Să citești text dintr-o fotografie, să numeri obiecte pe un raft, să depistezi un defect pe o sudură, o fisură într-o țeavă. Îngust, bine etichetat, extrem de profitabil.</p>
+</div>
+<div>
+<h5>Muncă de limbaj</h5>
+<p>Sortarea tichetelor, extragerea câmpurilor din contracte, rezumare, traducere, răspunsuri dintr-un set de documente. Acum, în mare, o chestiune de a chema un model și — partea grea — de a măsura dacă a avut dreptate.</p>
+</div>
+<div>
+<h5>Anomalii și noutate</h5>
+<p>Utilaje care se strică în feluri pentru care nimeni n-a scris o regulă, tranzacții care nu se potrivesc unui tipar, intruziuni în rețea. Modelarea e ușoară; rata alarmelor false este produsul.</p>
+</div>
+</div>
+
+<p>Observă ce <em>nu</em> e pe listă: nimic care să ceară modelului să aibă dreptate despre lume în general. Fiecare intrare de mai sus e îngustă, măsurabilă și repetitivă — cele trei condiții care fac machine learning-ul demn de făcut. Unde condițiile astea lipsesc, răspunsul onest e de obicei o regulă, un formular sau un om.</p>
+
+<div class="box warn">
+<h5>Când să nu îl folosești</h5>
+<p>Dacă o regulă simplă îți dă 95% din valoare, livrează regula. Dacă nu poți măsura succesul, nu începe — nu vei ști dacă ai terminat. Dacă o greșeală e catastrofală și nedetectabilă, fii atent. Și dacă tiparul e o decizie de business, nu o regularitate naturală — „vrem să prioritizăm clienții ăștia” — aceea e o politică, iar îmbrăcarea ei în model doar ascunde alegerea într-o cutie neagră cu care nimeni nu mai poate discuta.</p>
+</div>
+
+<h2 id="proiect">Cum merge, de fapt, un proiect</h2>
+
+<p>Fiecare tutorial îți arată partea distractivă: importi datele, chemi <code>fit()</code>, printezi un scor. Proiectele reale își petrec cea mai mare parte a orelor cu totul altundeva. Iată forma onestă a unuia, cu proporția de efort pe care o ia fiecare pas.</p>
+
+<div class="step">
+<div class="k">01</div>
+<div>
+<h3>Formulează întrebarea</h3>
+<p>Nu „putem folosi AI aici”, ci „ce decizie se îmbunătățește dacă predicția asta e bună, și cu cât”. Scrie decizia, persoana care o ia și ce face altfel când modelul zice da. Dacă nu poți termina propoziția, oprește-te — pasul ăsta ucide mai multe proiecte decât orice eșec tehnic, și nu costă nimic.</p>
+<p>Apoi traduce-l într-o problemă de ML: ce este un exemplu, care e intrarea, care e exact ieșirea și ce ar scorui un model <em>inutil</em>. Ultimul număr e pragul tău, și ai nevoie de el înainte să începi.</p>
+</div>
+</div>
+
+<div class="step">
+<div class="k">02</div>
+<div>
+<h3>Obține datele și uită-te la ele</h3>
+<p>Deschide-le. Desenează distribuțiile. Numără valorile lipsă. Citește douăzeci de rânduri cu mâna ta. Jumătate din descoperirile care salvează un proiect se întâmplă aici — o coloană care e de fapt un ID, un interval de date care nu acoperă ce ai presupus, o etichetă atribuită cu luni mai târziu, care deci scurge viitorul.</p>
+<p>Întreabă de unde vin etichetele și cine le-a pus. Etichetele sunt cel mai scump lucru din proiect și cel mai probabil greșit. Un model antrenat pe etichete zgomotoase va învăța zgomotul cu fidelitate și cu încredere.</p>
+</div>
+</div>
+
+<div class="step">
+<div class="k">03</div>
+<div>
+<h3>Împarte înainte să atingi ceva</h3>
+<p>Pune deoparte un set de test — 20% din date, aleatoriu, sau cronologic dacă datele sunt temporale — și apoi nu te uiți la el. Nu o dată. Fiecare decizie pe care o iei după ce te-ai uitat este o decizie potrivită încetișor pe el, iar scorul tău final devine o minciună spusă cu încredere tehnică.</p>
+<p>E cea mai încălcată regulă din domeniu, iar încălcările nu sunt aproape niciodată intenționate. De asta disciplina trebuie să fie mecanică: împarte primul, sigilează, și desfă doar la final.</p>
+</div>
+</div>
+
+<div class="step">
+<div class="k">04</div>
+<div>
+<h3>Construiește un baseline prost</h3>
+<p>Prezice clasa cea mai frecventă. Prezice valoarea de luna trecută. Potrivește o singură regresie logistică. Pune un număr pe masă înainte să construiești ceva deștept.</p>
+<p>Ai nevoie de asta pentru că un scor nu înseamnă nimic singur. „92% acuratețe” e impresionant până afli că 92% din date sunt o singură clasă și modelul a învățat să spună mereu asta. Baseline-ul e propoziția care dă sens numărului.</p>
+</div>
+</div>
+
+<div class="step">
+<div class="k">05</div>
+<div>
+<h3>Construiește caracteristicile, apoi alege modelul</h3>
+<p>În ordinea asta, și ordinea nu e arbitrară. Un model mediocru pe caracteristici bune bate un model bun pe coloane brute, aproape mereu, și mai ales pe date tabelare. Întreabă ce ar observa un expert în domeniu: raportul dintre două coloane, zilele de la ultimul eveniment, dacă valoarea e neobișnuită pentru clientul respectiv.</p>
+<p>Abia apoi alege o familie de modele — gradient boosting pentru tabele, o rețea preantrenată adaptată pentru imagini și text. Încearcă două, nu zece.</p>
+</div>
+</div>
+
+<div class="step">
+<div class="k">06</div>
+<div>
+<h3>Reglează, validează încrucișat și oprește-te</h3>
+<p>Folosește validarea încrucișată cu k folduri pe setul de antrenare ca să obții o estimare stabilă, care nu depinde de o singură împărțire norocoasă. Reglează puținii hiperparametri care contează (adâncime, rată de învățare, regularizare) și rezistă tentației pentru restul. Apoi oprește-te — aici mor proiectele, într-o buclă infinită de câștiguri mici care sunt de fapt zgomot.</p>
+</div>
+</div>
+
+<div class="step">
+<div class="k">07</div>
+<div>
+<h3>Desfă setul sigilat, o singură dată</h3>
+<p>Scorează modelul final pe setul de test. Numărul acela e adevărul, și va fi mai mic decât scorul de validare încrucișată, iar asta e normal și informativ. Dacă e <em>mult</em> mai mic, ai o scurgere sau o schimbare de distribuție, și te întorci la pasul 2, nu reglezi până arată mai bine.</p>
+</div>
+</div>
+
+<div class="step">
+<div class="k">08</div>
+<div>
+<h3>Uită-te la erori, una câte una</h3>
+<p>Printează cincizeci de predicții greșite și citește-le. Se numește <strong>analiza erorilor</strong>, ia o după-amiază și e cea mai subevaluată activitate din domeniu. Vei găsi o categorie de eșec pe care nimeni n-a anticipat-o — un subgrup, o etichetă greșită, o coloană care însemna altceva după o anumită dată — iar repararea ei va bate o lună de căutare de hiperparametri.</p>
+</div>
+</div>
+
+<div class="step">
+<div class="k">09</div>
+<div>
+<h3>Livrează-l, apoi urmărește-l cum se strică</h3>
+<p>Modelele nu rămân corecte. Lumea se mișcă, intrările se schimbă, definițiile din spatele etichetelor se schimbă. Un model e un bun perisabil: are nevoie de un program de reantrenare, de o modalitate de a observa când intrările nu mai seamănă cu datele de antrenare și de un plan pentru ce se întâmplă când greșește și cineva e afectat.</p>
+<p>Nimic din toate astea nu e spectaculos. Totul este meseria.</p>
+</div>
+</div>
+
+<div class="box key">
+<h5>Proporțiile, aproximativ</h5>
+<p>Într-un proiect real: formularea și munca cu datele iau 60–70% din timp. Alegerea și reglarea modelului iau 15%. Evaluarea și analiza erorilor iau 10%. Implementarea și monitorizarea iau restul, și apoi continuă să ia la nesfârșit.</p>
+</div>
+
+<h2 id="masura">Măsurarea, adică locul unde se decide de fapt totul</h2>
+
+<p>Dacă reții un singur capitol din ghidul ăsta, fă-l pe acesta. Doi oameni cu aceleași date și același model vor produce sisteme foarte diferite, iar diferența stă aproape în întregime în cât de bine măsoară.</p>
+
+<h3>Acuratețea minte</h3>
+
+<p>Să presupunem că o boală afectează o persoană din o mie și construiești un test care spune „sănătos” tuturor. E corect în 99,9% din cazuri și inutil. Nu e un paradox; e ce face acuratețea când clasele sunt dezechilibrate, ceea ce e starea normală a lumii. Frauda e rară. Accidentele sunt rare. Defectele sunt rare. Cazurile interesante sunt mereu cele rare.</p>
+
+<p>Așa că ai nevoie de două numere, iar numele lor merită memorate pentru că vor apărea în fiecare discuție despre un clasificator.</p>
+
+<ul>
+<li><strong>Precizia</strong> — din tot ce a semnalat modelul, ce fracțiune era cu adevărat pozitivă. Precizie mare înseamnă: când strigă „lupul”, chiar e lup.</li>
+<li><strong>Recunoașterea</strong> (recall, sau sensibilitate) — din tot ce era cu adevărat pozitiv, ce fracțiune a prins modelul. Recall mare înseamnă: puțini lupi trec nevăzuți.</li>
+</ul>
+
+<p>Se contrabalansează. Cobori pragul și prinzi mai mulți lupi, dar strigi mai des. Echilibrul corect nu e o întrebare tehnică — depinde de cât costă o ratare față de o alarmă falsă, ceea ce e o întrebare despre lume, nu despre model. Un screening de cancer și un filtru de spam nu ar trebui să aibă același prag, chiar cu modele identice.</p>
+
+<figure>
+<svg viewBox="0 0 700 250" role="img" aria-label="Matricea de confuzie pentru un filtru de spam">
+<text x="0" y="14" font-family="Inter" font-size="10" letter-spacing="1.2" fill="#7d7468">MODELUL SPUNE →</text>
+<text x="150" y="42" text-anchor="middle" font-family="Inter" font-size="11.5" font-weight="600" fill="#191713">spam</text>
+<text x="330" y="42" text-anchor="middle" font-family="Inter" font-size="11.5" font-weight="600" fill="#191713">nu e spam</text>
+
+<text x="0" y="100" font-family="Inter" font-size="11.5" font-weight="600" fill="#191713">e spam</text>
+<rect x="100" y="62" width="120" height="56" fill="#dde8e4" stroke="#2c6159"/>
+<text x="160" y="88" text-anchor="middle" font-family="Inter" font-size="11" fill="#191713">pozitiv real</text>
+<text x="160" y="104" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#2c6159">prins</text>
+<rect x="250" y="62" width="160" height="56" fill="#f6ecd8" stroke="#8a5a1e"/>
+<text x="330" y="88" text-anchor="middle" font-family="Inter" font-size="11" fill="#191713">negativ fals</text>
+<text x="330" y="104" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#8a5a1e">spam în inbox</text>
+
+<text x="0" y="170" font-family="Inter" font-size="11.5" font-weight="600" fill="#191713">nu e</text>
+<rect x="100" y="132" width="120" height="56" fill="#f6ecd8" stroke="#8a5a1e"/>
+<text x="160" y="158" text-anchor="middle" font-family="Inter" font-size="11" fill="#191713">pozitiv fals</text>
+<text x="160" y="174" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#8a5a1e">email pierdut</text>
+<rect x="250" y="132" width="160" height="56" fill="#dde8e4" stroke="#2c6159"/>
+<text x="330" y="158" text-anchor="middle" font-family="Inter" font-size="11" fill="#191713">negativ real</text>
+<text x="330" y="174" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#2c6159">corect liniștit</text>
+
+<text x="460" y="80" font-family="Inter" font-size="11" fill="#4a443c">precizie = PP / (PP + PF)</text>
+<text x="460" y="100" font-family="Inter" font-size="11" fill="#4a443c">recall = PP / (PP + NF)</text>
+<text x="460" y="150" font-family="Inter" font-size="11" fill="#4a443c">f1 = media armonică</text>
+<text x="460" y="170" font-family="Inter" font-size="11" fill="#4a443c">a celor două</text>
+</svg>
+<figcaption><b>Patru rezultate, nu două.</b> Odată ce vezi tabelul, „cât de exactă e” devine întrebarea greșită — întrebarea utilă e pe care dintre cele două căsuțe de eroare îți permiți cel mai puțin să o umpli.</figcaption>
+</figure>
+
+<h3>Ce număr raportezi</h3>
+
+<table>
+<thead><tr><th style="width:26%">Situația</th><th>Raportează</th></tr></thead>
+<tbody>
+<tr><td>Clase echilibrate, costuri egale</td><td>Acuratețea e în regulă. Bucură-te; e rar.</td></tr>
+<tr><td>Clasa pozitivă rară</td><td>Precizie și recall, separat. Apoi un singur număr (F1) doar dacă insistă cineva.</td></tr>
+<tr><td>Ordonare, sau prag reglabil</td><td>ROC-AUC, sau mai bine PR-AUC când pozitivele sunt rare.</td></tr>
+<tr><td>Probabilitățile contează</td><td>Log loss sau Brier. Sunt corecte predicțiile de 70% în 70% din cazuri?</td></tr>
+<tr><td>Regresie</td><td>MAE dacă valorile extreme sunt zgomot; RMSE dacă erorile mari dor mai rău. Mereu alături de baseline-ul mediei.</td></tr>
+<tr><td>Orice model generativ</td><td>Nimic standard nu funcționează. Construiește manual un set de evaluare și citește rezultatele. Asta e munca reală.</td></tr>
+</tbody>
+</table>
+
+<h3>Validarea încrucișată, într-un paragraf</h3>
+
+<p>O singură împărțire antrenare/test îți dă un număr care depinde de ce rânduri au nimerit unde. Taie datele de antrenare în cinci părți, antrenează de cinci ori lăsând deoparte o parte diferită de fiecare dată, și fă media: asta e validarea încrucișată cu 5 folduri. Îți dă o estimare <em>și</em> o împrăștiere, iar împrăștierea e partea pe care lumea o uită. Dacă scorurile pe folduri sunt 0,81, 0,79, 0,80, 0,55, 0,82, modelul tău nu e un model de 0,80 — ceva e în neregulă cu o felie din datele tale, și asta e mai interesant decât media.</p>
+
+<div class="box warn">
+<h5>Capcana din validarea încrucișată</h5>
+<p>Fiecare pas de preprocesare care învață din date — scalarea, completarea valorilor lipsă, selecția de caracteristici, codificarea categoriilor — trebuie potrivit <em>în interiorul</em> fiecărui fold, nu înainte de împărțire. Dacă scalezi tot setul și apoi împarți, informația din rândurile de test a ajuns deja la model. Scorul va fi frumos și lipsit de sens. În scikit-learn, pentru asta există <code>Pipeline</code>.</p>
+</div>
+
+<h2 id="capcane">Cele zece capcane</h2>
+
+<p>Nu sunt greșeli de începător în sensul de rușinoase. Sunt felurile în care eșuează oamenii cu experiență, în aceeași ordine de frecvență, și de asta merită memorate ca o listă de verificare, nu învățate prin umilință.</p>
+
+<details>
+<summary>1 · Scurgerea de date — scorul care nu poate fi real</summary>
+<p>Modelul tău scoră 0,98 și ești încântat; în producție scoră 0,61. Undeva, informație care nu va exista la momentul predicției s-a scurs în antrenare.</p>
+<p>Trei forme clasice. <strong>Scurgerea prin țintă</strong>: o coloană derivată din rezultat — un câmp „rezoluție” pe un contract anulat. <strong>Scurgerea temporală</strong>: o împărțire aleatorie pe date de tip serie de timp, astfel încât modelul se antrenează pe viitor și prezice trecutul. <strong>Scurgerea prin preprocesare</strong>: scalare sau completare înainte de împărțire, astfel încât statisticile din test contaminează antrenarea.</p>
+<p><em>Remediul:</em> pentru fiecare caracteristică, întreabă „aș avea valoarea asta, exact în forma asta, în momentul în care am nevoie de predicție?”. Dacă răspunsul e nu, șterge-o. Împarte cronologic când timpul contează.</p>
+</details>
+
+<details>
+<summary>2 · Optimizezi o metrică ce nu e scopul</summary>
+<p>Echipa maximizează click-urile și produsul se înrăutățește, pentru că un click nu e satisfacție. Metrica e un proxy, iar proxy-urile se îndepărtează de ce reprezintă.</p>
+<p><em>Remediul:</em> înainte de antrenare, scrie decizia pe care modelul o îmbunătățește și rezultatul care îți pasă; apoi verifică pe datele pe care le ai deja că metrica se mișcă împreună cu acel rezultat.</p>
+</details>
+
+<details>
+<summary>3 · Fără baseline, deci fără scară</summary>
+<p>Un număr gol nu e un rezultat. „78% F1” e bun sau prost doar în raport cu soluția trivială.</p>
+<p><em>Remediul:</em> raportează mereu cel mai prost model rezonabil, alături. Distanța dintre ele e realizarea ta reală; numărul singur e decor.</p>
+</details>
+
+<details>
+<summary>4 · Reglezi împotriva setului de test</summary>
+<p>Evaluezi, ajustezi, evaluezi, ajustezi — de treizeci de ori. Fiecare ajustare e o bucățică de informație despre setul de test care intră în alegerile tale. Scorul tău final e acum optimist cu o cantitate pe care nu o poți măsura.</p>
+<p><em>Remediul:</em> un set de validare sau validare încrucișată pentru toate deciziile, un set de test sigilat folosit exact o dată, și disciplina de a număra de câte ori te-ai uitat.</p>
+</details>
+
+<details>
+<summary>5 · Dezechilibrul claselor, ignorat</summary>
+<p>99% negative. Modelul atinge 99% spunând mereu „negativ”, și livrezi o mașină care nu face nimic raportând excelență.</p>
+<p><em>Remediul:</em> uită-te la matricea de confuzie, nu la acuratețe. Apoi alege — ponderi pe clase, reglarea pragului, reeșantionare — și spune ce ai ales și de ce.</p>
+</details>
+
+<details>
+<summary>6 · Presupui că viitorul seamănă cu trecutul</summary>
+<p>Orice model e antrenat pe istorie și pus în funcțiune într-o lume ușor diferită. Prețurile se schimbă, apare o pandemie, un redesign de interfață schimbă comportamentul utilizatorilor, un furnizor își schimbă ambalajul și clasificatorul tău de imagini se degradează în tăcere.</p>
+<p><em>Remediul:</em> monitorizează distribuțiile intrărilor, nu doar acuratețea — acuratețea o afli doar când e deja prea târziu. Și reantrenează după un program pe care chiar îl respecți.</p>
+</details>
+
+<details>
+<summary>7 · Prea multe caracteristici, prea puține date</summary>
+<p>Cinci sute de coloane, trei sute de rânduri. Modelul găsește tipare, pentru că cu destule coloane poți potrivi orice. Sunt zgomot, și dispar în producție.</p>
+<p><em>Remediul:</em> regula de buzunar e vreo duzină de exemple pe caracteristică înainte să ai încredere într-un model liniar, mult mai multe pentru orice e flexibil. Redu coloanele sau obține rânduri. Nu există a treia opțiune.</p>
+</details>
+
+<details>
+<summary>8 · Tratezi predicțiile ca fapte</summary>
+<p>O probabilitate de 0,83 nu înseamnă „va intra în incapacitate de plată”. Înseamnă „în populația pe care a fost antrenat modelul, cam 83 din 100 de oameni ca acesta au intrat”. Livrează-o ca număr, și oamenii o vor citi ca verdict.</p>
+<p><em>Remediul:</em> arată incertitudinea, calibrează probabilitățile ca să însemne ce spun, și proiectează procesul uman în jurul lui „modelul sugerează”, nu „modelul a decis”.</p>
+</details>
+
+<details>
+<summary>9 · Vânezi ultimul procent</summary>
+<p>Modelul trece de la 0,91 la 0,913 și trei săptămâni dispar. Undeva în acele săptămâni te aștepta un bug de curățare a datelor, un subgrup neexaminat sau o eroare de etichetare.</p>
+<p><em>Remediul:</em> analiza erorilor bate reglajul, aproape mereu. Citește răspunsurile greșite înainte să atingi un hiperparametru.</p>
+</details>
+
+<details>
+<summary>10 · Uiți pe cine cad erorile</summary>
+<p>Un model cu 95% acuratețe globală poate avea 70% pe un anumit grup de oameni, iar dacă acel grup e cel căruia i se refuză credite sau e semnalat de poliție, numărul agregat e un scandal care așteaptă să fie publicat.</p>
+<p><em>Remediul:</em> desparte fiecare evaluare pe subgrupuri înainte să livrezi. Întrebarea nu e „e bun în medie”, ci „unde e prost, și cine stă acolo”.</p>
+</details>
+
+<h2 id="parghii">Ce schimbă, de fapt, rezultatul</h2>
+
+<p>Dacă îi privești pe practicienii cu experiență, își cheltuie efortul într-o ordine foarte precisă — și e cam invers decât ordinea în care învață tutorialele.</p>
+
+<h4>Ierarhia câștigurilor</h4>
+
+<figure>
+<svg viewBox="0 0 700 250" role="img" aria-label="Ierarhia lucrurilor care îmbunătățesc un model">
+<rect x="0" y="20" width="700" height="34" fill="#a3502a"/>
+<text x="14" y="42" font-family="Inter" font-size="12" font-weight="600" fill="#fff">Date mai bune și etichete mai bune</text>
+<text x="686" y="42" text-anchor="end" font-family="Inter" font-size="11" fill="#f0e2d6">de obicei 5–20×</text>
+
+<rect x="28" y="62" width="644" height="34" fill="#c0714a"/>
+<text x="42" y="84" font-family="Inter" font-size="12" font-weight="600" fill="#fff">Caracteristici mai bune</text>
+<text x="658" y="84" text-anchor="end" font-family="Inter" font-size="11" fill="#f7e8dd">adesea 2–5×</text>
+
+<rect x="56" y="104" width="588" height="34" fill="#2c6159"/>
+<text x="70" y="126" font-family="Inter" font-size="12" font-weight="600" fill="#fff">O familie de modele mai bună</text>
+<text x="630" y="126" text-anchor="end" font-family="Inter" font-size="11" fill="#cfe0da">uneori 1,5×</text>
+
+<rect x="84" y="146" width="532" height="34" fill="#6f8f89"/>
+<text x="98" y="168" font-family="Inter" font-size="12" font-weight="600" fill="#fff">Reglarea hiperparametrilor</text>
+<text x="602" y="168" text-anchor="end" font-family="Inter" font-size="11" fill="#dbe7e3">câteva procente</text>
+
+<rect x="112" y="188" width="476" height="34" fill="#b9b0a2"/>
+<text x="126" y="210" font-family="Inter" font-size="12" font-weight="600" fill="#fff">O altă arhitectură</text>
+<text x="574" y="210" text-anchor="end" font-family="Inter" font-size="11" fill="#f2eee8">aproape niciodată răspunsul</text>
+
+<text x="350" y="244" text-anchor="middle" font-family="Inter" font-size="10.5" font-style="italic" fill="#7d7468">lățimea ≈ cota tipică din îmbunătățirea totală</text>
+</svg>
+<figcaption><b>Ordinea în care învață începătorii, inversată.</b> Tutorialele încep de jos pentru că e ușor de predat. Practicienii încep de sus pentru că acolo locuiește rezultatul.</figcaption>
+</figure>
+
+<h3>Sfaturi care merită ținute în mână</h3>
+
+<p><strong>Alege un singur număr și apără-l.</strong> O singură metrică pe care o optimizezi, plus una-două pe care le urmărești ca să nu strici altceva. Un model optimizat simultan după șase metrici nu e optimizat după niciuna.</p>
+
+<p><strong>Începe simplu și adaugă complexitate doar când și-o câștigă.</strong> Regresie logistică mai întâi. Dacă un ansamblu de 400 de arbori o bate cu 0,4%, ai aflat că trăsăturile tale fac treaba și poți livra lucrul simplu.</p>
+
+<p><strong>Ingineria caracteristicilor nu a murit.</strong> Raporturi, diferențe, timp de la ultimul eveniment, medii mobile, numărători într-o fereastră, „e valoarea asta neobișnuită pentru entitatea asta”. Astea câștigă competiții și câștigă probleme de business, și cer să știi ce înseamnă coloanele — de asta cunoașterea domeniului bate alegerea modelului.</p>
+
+<p><strong>Lasă mașina să facă partea plictisitoare.</strong> Pentru date tabelare, nu regla XGBoost de mână de la zero; rulează o căutare mică, aleatoare sau bayesiană, peste adâncime, rată de învățare și regularizare, apoi oprește-te. Optuna sau <code>RandomizedSearchCV</code> din scikit-learn sunt destule.</p>
+
+<p><strong>Ansamblurile sunt cel mai ieftin ultim procent.</strong> Fă media predicțiilor a trei modele decente din familii diferite și vei bate de obicei cel mai bun dintre ele. Costă timp de inferență; cumpără stabilitate.</p>
+
+<p><strong>Fixează seed-ul și notează-l.</strong> Aceleași date, același cod, altă rulare, alt scor. Loghează seed-ul, versiunile bibliotecilor, hash-ul datelor și împărțirea exactă. Viitorul tu îți va mulțumi, și la fel cel care va trebui să reproducă rezultatul.</p>
+
+<p><strong>Ține un jurnal de decizii.</strong> O linie pe experiment: ce ai schimbat, scorul, ce ai concluzionat. Jumătate din machine learning înseamnă să-ți amintești ce ai încercat deja, iar cealaltă jumătate să nu te păcălești singur în privința ei.</p>
+
+<p><strong>Echilibrează clasele sau pragul, nu conștiința.</strong> Reeșantionarea schimbă rata de bază pe care o vede modelul; reglarea pragului schimbă punctul de operare. Ambele sunt legitime. Nu sunt același lucru, iar amestecul lor îți face probabilitățile lipsite de sens.</p>
+
+<p><strong>La îndoială, mai multe date.</strong> Sună ca o glumă și e cel mai de încredere truc din domeniu. Două mii de exemple bine etichetate vor bate o arhitectură mai deșteaptă antrenată pe opt sute, de fiecare dată.</p>
+
+<div class="box">
+<h5>Un obicei care îi desparte pe cei buni de cei foarte buni</h5>
+<p>Înainte să antrenezi ceva, scrie propoziția pe care vrei să o poți spune la final: <em>„În producție, modelul acesta va prinde cam 70% din cererile frauduloase de asigurare, semnalând mai puțin de 3% din cele corecte, și va avea dreptate cam 60% din timp pentru clienții noi.”</em> Dacă nu poți scrie propoziția, încă nu știi ce construiești.</p>
+</div>
+
+<h2 id="mate">Matematica de care ai chiar nevoie</h2>
+
+<p>Ai nevoie de mai puțin decât sugerează cursurile și de mai mult decât admite tabăra „cheamă biblioteca și gata”. Iată minimul onest, în ordinea în care devine util.</p>
+
+<p><strong>Vectori și matrici.</strong> Un set de date e o matrice. O predicție e un produs scalar. Asta e sincer aproape tot ce îți trebuie — geometria „asemănării” e un produs scalar, iar totul, de la cei mai apropiați vecini până la attention, e construit din el. Seria <em>Essence of Linear Algebra</em> a lui 3Blue1Brown îți dă asta în trei ore, vizual, mai bine decât orice manual.</p>
+
+<p><strong>Derivatele, ca direcții.</strong> Nu trebuie să derivezi de mână. Trebuie să știi că o derivată spune „în ce direcție e vale și cât de abrupt”, și că un gradient e aceeași idee în multe dimensiuni deodată. Antrenarea este mersul la vale pe o suprafață a cărei înălțime e eroarea ta. Imaginea aceea singură explică gradient descent, rata de învățare, minimele locale, momentum și aproape tot vocabularul.</p>
+
+<p><strong>Probabilitate și statistică.</strong> Pe asta ia-o în serios, și pe asta sar cei mai mulți începători. Medii, varianță, distribuții, eșantionare, probabilitate condiționată, teorema lui Bayes, intervale de încredere. Tot ce ține de evaluare este statistică: modelul acesta e chiar mai bun, sau am avut noroc cu împărțirea? Dacă nu poți răspunde, ghicești cu o foaie de calcul.</p>
+
+<p><strong>Ce poți amâna în siguranță:</strong> teoria măsurii, ecuațiile diferențiale, demonstrațiile din spatele backpropagation, orice implică cuvântul „varietate”. Întoarce-te la ele când un problem anume te face curios. Să înveți matematică pentru că s-ar putea să ai nevoie e felul în care oamenii petrec un an citind și nu construiesc niciodată nimic.</p>
+
+<h3>Singura idee care merită înțeleasă temeinic</h3>
+
+<p><strong>Bias și varianță</strong> — tensiunea care guvernează tot ce vei face.</p>
+
+<figure>
+<svg viewBox="0 0 700 240" role="img" aria-label="Compromisul bias-varianță">
+<line x1="60" y1="20" x2="60" y2="190" stroke="#ddd5c8"/>
+<line x1="60" y1="190" x2="640" y2="190" stroke="#ddd5c8"/>
+<text x="70" y="212" font-family="Inter" font-size="11" fill="#7d7468">complexitatea modelului →</text>
+<text x="60" y="14" font-family="Inter" font-size="11" fill="#7d7468">eroare</text>
+
+<path d="M60,55 C160,52 230,48 300,52" fill="none" stroke="#2c6159" stroke-width="2"/>
+<path d="M60,150 C200,80 320,50 430,48 C520,50 590,80 640,140" fill="none" stroke="#a3502a" stroke-width="2"/>
+<path d="M60,40 C180,58 300,74 430,100" fill="none" stroke="#7d7468" stroke-width="1.6" stroke-dasharray="5 4"/>
+<path d="M60,170 C200,95 320,70 640,44" fill="none" stroke="#8a5a1e" stroke-width="1.6" stroke-dasharray="5 4"/>
+
+<text x="615" y="150" font-family="Inter" font-size="11" fill="#a3502a">eroarea pe test</text>
+<text x="450" y="92" font-family="Inter" font-size="11" fill="#7d7468">eroarea pe antrenare</text>
+<text x="66" y="46" font-family="Inter" font-size="10.5" fill="#2c6159">subantrenare</text>
+<text x="560" y="70" font-family="Inter" font-size="10.5" fill="#8a5a1e">supraantrenare</text>
+
+<line x1="400" y1="46" x2="400" y2="190" stroke="#191713" stroke-width="1" stroke-dasharray="2 3"/>
+<text x="406" y="182" font-family="Inter" font-size="10" fill="#191713">punctul bun</text>
+</svg>
+<figcaption><b>Ambele curbe contează, iar distanța dintre ele e lecția.</b> Un model slab pe datele de antrenare <em>subantrenează</em> — prea simplu, sau prost antrenat. Un model excelent pe antrenare și slab pe test <em>supraantrenează</em> — a memorat în loc să generalizeze. Toată meseria ta e distanța, nu vreuna dintre curbe.</figcaption>
+</figure>
+
+<p><strong>Subantrenarea</strong> e un model prea rigid pentru tipar: se descurcă prost peste tot. Leacul e mai multă capacitate, caracteristici mai bune sau o antrenare mai lungă.</p>
+
+<p><strong>Supraantrenarea</strong> e un model prea flexibil: învață zgomotul din eșantionul tău particular, inclusiv accidentele. Leacul e mai multe date, modele mai simple, regularizare (o penalizare pentru complexitate) sau oprire timpurie (oprește când validarea nu se mai îmbunătățește).</p>
+
+<p>Aproape fiecare tehnică despre care vei citi — dropout, weight decay, augmentarea datelor, pruning, ansambluri — e un răspuns diferit la aceeași întrebare: <em>cum las modelul să fie flexibil fără să-l las să memoreze?</em> Odată ce vezi asta, trusa de unelte nu mai arată ca o listă de trucuri și începe să arate ca o singură idee cu multe implementări.</p>
+
+<h2 id="drum">Drumul, cu prețuri</h2>
+
+<p>O secvență realistă pentru cineva care știe deja să scrie cod — și, judecând după depozitele tale, știi. Timpii presupun seri și weekenduri.</p>
+
+<table>
+<thead><tr><th style="width:34%">Etapa</th><th style="width:16%">Timp</th><th>Ce faci</th></tr></thead>
+<tbody>
+<tr><td>Atâta matematică cât trebuie</td><td>2–3 săptămâni</td><td>Algebra liniară de la 3Blue1Brown; statistică pe Khan Academy. Oprește-te când nu mai e distractiv — întoarce-te când o problemă o cere.</td></tr>
+<tr><td>Trusa de date</td><td>1–2 săptămâni</td><td>NumPy, pandas, Matplotlib. Nu tutoriale — ia un CSV care te interesează și răspunde la trei întrebări cu el.</td></tr>
+<tr><td>ML de bază, ca lumea</td><td>6–8 săptămâni</td><td>Un singur curs real, dus până la capăt. Specializarea lui Andrew Ng rămâne coloana vertebrală; ML Crash Course de la Google e versiunea scurtă.</td></tr>
+<tr><td>Algoritmi scriși de mână</td><td>1 săptămână</td><td>Regresie liniară, k-nearest-neighbours și un arbore de decizie în NumPy pur. Opțional, și cea mai rentabilă chestie opțională din listă.</td></tr>
+<tr><td>Primul proiect real</td><td>2–4 săptămâni</td><td>Tabelar, cu datele tale, de la cap la coadă, livrat undeva unde un om poate da click. Cursul <em>Intermediate ML</em> de pe Kaggle acoperă capcanele pe care le vei lovi.</td></tr>
+<tr><td>Deep learning</td><td>4–6 săptămâni</td><td><em>Practical Deep Learning for Coders</em> de la fast.ai — de sus în jos, construiești întâi, teoria după. PyTorch, nu TensorFlow.</td></tr>
+<tr><td>Transformerele, pe dinăuntru</td><td>4–8 săptămâni</td><td><em>Neural Networks: Zero to Hero</em> a lui Karpathy construiește un GPT funcțional în cod. Nimic altceva nu predă attention atât de bine.</td></tr>
+<tr><td>Evaluare și livrare</td><td>continuu</td><td>Partea pe care nimeni nu o predă și toți o au nevoie. Construiește manual un set de evaluare pentru un proiect și vei înțelege mai mult decât ți-ar da un curs.</td></tr>
+</tbody>
+</table>
+
+<h3>Cât costă</h3>
+
+<p>Mai puțin decât se tem oamenii, în bani. Mai mult decât se așteaptă, în seri.</p>
+
+<ul>
+<li><strong>Învățatul: 0 lei.</strong> Toate resursele de mai sus sunt gratuite. Google Colab are un nivel gratuit cu GPU.</li>
+<li><strong>Un setup confortabil: ~50 lei/lună.</strong> Colab Pro costă 9,99 dolari pentru 100 de unități de calcul; un VPS mic pe care să găzduiești o demonstrație, 4–5 euro.</li>
+<li><strong>Un GPU închiriat cu ora: 1,5–5 lei.</strong> RunPod listează un RTX 4090 la circa 0,34 dolari/oră în cloudul comunitar (~0,89 în cel securizat), la finalul lui 2026. Un weekend de antrenare serioasă costă câțiva euro.</li>
+<li><strong>Adaptarea unui model mic preantrenat: sub 150 lei.</strong> Un model de 7–8 miliarde de parametri cu LoRA ia 1,5–3 ore pe un GPU închiriat.</li>
+<li><strong>Servirea continuă a unui model lingvistic: 700–2.000 lei/lună.</strong> Asta e factura care surprinde lumea. Un GPU trebuie să stea treaz; un GPU inactiv costă la fel ca unul ocupat.</li>
+</ul>
+
+<div class="box">
+<h5>Regula despre hardware</h5>
+<p>Nu cumpăra un GPU ca să înveți machine learning. Închiriază unul pentru două ore când ai nevoie, cu un euro, și ține laptopul pentru restul. Cea mai frecventă risipă de bani din domeniu e o placă video cumpărată de cineva care a descoperit apoi că toată munca interesantă se face în pandas.</p>
+</div>
+
+<h2 id="carti">Cărți, dacă le vrei pe hârtie</h2>
+
+<p>Patru, în ordinea în care le-aș citi de fapt, cu ediția care contează — pentru că în domeniul ăsta ediția greșită e altă carte.</p>
+
+<p><strong>Aurélien Géron, <em>Hands-On Machine Learning with Scikit-Learn, Keras, and TensorFlow</em>, ediția a 3-a (O'Reilly, 2022).</strong> Cea mai bună carte unică pentru cineva care scrie cod. Partea I, despre ML clasic, merită singură prețul și e partea pe care majoritatea o sar. Asigură-te că iei ediția a treia — e cea cu capitolul despre attention și transformere; a doua precede tot ce a urmat și o vei găsi în fiecare listare second-hand.</p>
+
+<p><strong>Sebastian Raschka, Yuxi Liu &amp; Vahid Mirjalili, <em>Machine Learning with PyTorch and Scikit-Learn</em> (Packt, 2022).</strong> Perechea orientată pe PyTorch. Capitolul 16 acoperă transformerele și adaptarea BERT, adică exact treaba pe care o vei avea de fapt.</p>
+
+<p><strong>Sebastian Raschka, <em>Build a Large Language Model (From Scratch)</em> (Manning, 2024).</strong> Implementează attention și un model de clasă GPT fără să se sprijine pe o bibliotecă. Citește-o după video-urile lui Karpathy, dacă vrei aceeași cunoaștere în proză.</p>
+
+<p><strong>Chip Huyen, <em>Designing Machine Learning Systems</em> (O'Reilly, 2022).</strong> Nu despre modele. Despre tot ce stă în jurul lor: conducte de date, derivă, implementare, monitorizare, motivele pentru care proiectele eșuează după ce notebook-ul funcționează. Citește-o înainte de primul job de producție, nu după.</p>
+
+<p>Dacă vrei statistica ca lumea, nu prin osmoză, <em>An Introduction to Statistical Learning</em> (James, Witten, Hastie, Tibshirani) e gratuită ca PDF de la autori și e cea mai blândă tratare serioasă care există.</p>
+
+<h3>Pe cine să citești pe parcurs</h3>
+
+<p>Andrej Karpathy pentru interiorul rețelelor neuronale, explicat la nivel de cod. Jeremy Howard pentru ruta practică, de sus în jos. Andrew Ng pentru coloana vertebrală conceptuală, curată. StatQuest (Josh Starmer) pentru orice metodă pe care trebuie brusc să o înțelegi în zece minute — video-urile lui despre arbori de decizie și gradient boosting sunt mai bune decât majoritatea manualelor. Newsletterul lui Sebastian Raschka pentru ce se întâmplă chiar luna asta, nu deceniul ăsta.</p>
+
+<h2 id="glosar">Glosar</h2>
+
+<p>Cuvintele care vor fi aruncate spre tine, pe o linie fiecare. Unde termenul pare familiar și înseamnă altceva, e marcat — acelea sunt cele care costă oamenii săptămâni.</p>
+
+<details><summary>Caracteristică, etichetă, exemplu</summary><p><strong>Caracteristică</strong> (feature) — o coloană de intrare. <strong>Etichetă</strong> (label) — răspunsul pe care înveți să îl prezici. <strong>Exemplu</strong> (sau <em>eșantion</em>, <em>instanță</em>) — un rând: caracteristici plus etichetă. În imagini, pixelii sunt caracteristicile și nimic altceva nu mai există.</p></details>
+
+<details><summary>Parametri vs. hiperparametri</summary><p>Parametrii sunt ce învață modelul — numerele din interior, ajustate prin antrenare. Hiperparametrii sunt ce alegi <em>tu</em> — adâncimea arborelui, rata de învățare, numărul de straturi. Confuzia dintre ei e cea mai frecventă eroare de vocabular din domeniu.</p></details>
+
+<details><summary>Loss, cost, funcție obiectiv</summary><p>Numărul care măsoară cât de greșit e modelul. Antrenarea e procesul de a-l micșora. Convenții ușor diferite între comunități; tratează-le ca sinonime.</p></details>
+
+<details><summary>Gradient descent, rată de învățare, epocă, batch</summary><p>Cobori la vale pe suprafața erorii (<strong>gradient descent</strong>), în pași a căror mărime o stabilești tu (<strong>rata de învățare</strong> — prea mare și sari peste vale, prea mică și nu ajungi niciodată). O trecere prin date e o <strong>epocă</strong>; un grup procesat deodată e un <strong>batch</strong>.</p></details>
+
+<details><summary>Supraantrenare / subantrenare / generalizare</summary><p>Să memorezi datele de antrenare / să nu înveți nici măcar atât / să te descurci bine pe date pe care nu le-ai văzut niciodată. Generalizarea e singurul lucru pe care îl vrei cu adevărat.</p></details>
+
+<details><summary>Regularizare</summary><p>Orice penalizare care descurajează complexitatea. L2 (greutăți), L1 (raritate), dropout (ignorarea aleatorie a neuronilor), oprirea timpurie (halt când validarea se degradează). O singură idee, multe costume.</p></details>
+
+<details><summary>Set de validare vs. set de test</summary><p>Validare: folosit repetat pentru decizii. Test: atins o dată, la final. A le contopi e felul în care oameni onești publică numere neonește.</p></details>
+
+<details><summary>Scurgere de date (data leakage)</summary><p>Informație în antrenare care nu va exista la momentul predicției — viitorul, rezultatul, sau însuși setul de test. Produce scoruri frumoase și modele inutile.</p></details>
+
+<details><summary>Embedding</summary><p>O listă de numere care reprezintă un lucru — un cuvânt, o imagine, un utilizator — poziționată astfel încât lucrurile asemănătoare să fie aproape. Moneda universală a ML-ului modern: căutare, recomandare, grupare și RAG sunt toate aritmetică pe embedding-uri.</p></details>
+
+<details><summary>Transfer learning / fine-tuning</summary><p>Să pornești de la un model antrenat pe un corpus general mare și să îl adaptezi la corpusul tău mic și specific. <strong>Fine-tuning</strong>-ul continuă antrenarea pe datele tale; <strong>LoRA</strong> o face antrenând doar o mică matrice suplimentară, de unde faptul că încape pe un singur GPU.</p></details>
+
+<details><summary>Transformer, attention, token, fereastră de context</summary><p>Arhitectura dominantă din 2017. <strong>Attention</strong> permite fiecărui element să cântărească orice alt element, așa că sensul se calculează din relații, nu din poziție. Un <strong>token</strong> e un fragment de cuvânt — unitatea pe care modelele o citesc de fapt. <strong>Fereastra de context</strong> e câți tokeni încap deodată.</p></details>
+
+<details><summary>Inferență vs. antrenare</summary><p>Antrenare: ajustezi parametrii, o dată, scump. Inferență: folosești modelul antrenat, repetat, ieftin. Au profile de cost complet diferite — de asta prima e un proiect, iar a doua un abonament.</p></details>
+
+<details><summary>Precizie, recall, F1, AUC</summary><p>Din cele semnalate, câte erau corecte / din cele reale, câte au fost prinse / media armonică a celor două / cât de bine ordonează modelul pozitivele deasupra negativelor, pe toate pragurile. Alege după care eroare doare.</p></details>
+
+<details><summary>⚠ „Model”</summary><p>În limbajul de zi cu zi, imaginea mentală a cuiva despre lume. Aici, un set de numere salvat. Când o lucrare spune „modelul înțelege”, înseamnă „numerele produc rezultatele corecte pentru intrările pe care le-am testat”. Nu lăsa cuvântul obișnuit să strecoare înăuntru sensul obișnuit.</p></details>
+
+<details><summary>⚠ „Învățare”</summary><p>Nu comprehensiune. Ajustarea parametrilor în direcția unei erori mai mici. Merită spus răspicat, pentru că metafora face o cantitate enormă de muncă nemeritată în discuția publică.</p></details>
+
+<details><summary>⚠ „Antrenare”</summary><p>Nu predare. Aceeași aritmetică rulată peste aceleași exemple de multe ori, schimbând puțin numerele la fiecare trecere. Modelului nu i se explică nimic; el este potrivit.</p></details>
+
+<details><summary>⚠ „Predicție”</summary><p>Nu profeție. O ieșire dintr-o funcție potrivită. Poate fi o probabilitate, o categorie, un număr sau următorul token — dar e mereu condiționată de datele pe care modelul a fost potrivit.</p></details>
+
+<hr>
+
+<p class="pull">Un ultim lucru, fiindcă ai cerut o imagine mentală, nu o notă de examen. Imaginea care a rezistat la mine nu e creierul și nici fabrica. E harta.</p>
+
+<p>Un model este o hartă a unui teritoriu, desenată din puncte de ridicare topografică în număr finit. E util exact în măsura în care e onest că e o hartă — un substitut ieftin, pierzător, util pentru un pământ pe care nu ai umblat. Fiecare eșec din ghidul acesta e un eșec al acelei onestități. Scurgerea de date e o hartă care include viitorul. Supraantrenarea e o hartă atât de detaliată într-un singur sat încât e greșită oriunde altundeva. Schimbarea de distribuție e o hartă veche a unui litoral care s-a mutat între timp. Iar încrederea unui model fără bare de eroare este încrederea unui cartograf care nu a ieșit niciodată din cameră.</p>
+
+<p>Oamenii buni la asta nu sunt cei care știu cei mai mulți algoritmi. Sunt cei care nu se opresc din întrebat: <em>de unde vine harta asta, la ce e bună, și ce se întâmplă când ies de pe marginea ei?</em></p>
+
+<footer>
+<p><strong>Machine Learning, pe bune</strong> — un ghid de teren. Scris în decembrie 2026. Traducere după versiunea engleză.</p>
+<p>Afirmațiile despre benchmark-urile din 2026 urmează sursele publicate: Grinsztajn, Oyallon &amp; Varoquaux, <em>Why do tree-based models still outperform deep learning on typical tabular data?</em> (NeurIPS 2022, arXiv:2207.08815); Hollmann et al., <em>Accurate predictions on small data with a tabular foundation model</em> (Nature, ianuarie 2025); Vaswani et al., <em>Attention Is All You Need</em> (2017). Prețurile la GPU și abonamente au fost verificate în decembrie 2026 și se vor mișca — tratează-le ca ordine de mărime, nu ca oferte.</p>
+<p>Corecturile sunt binevenite. Dacă ceva de aici e greșit, e greșit în public, care e felul util.</p>
+<p class="lang"><a href="../index.html">Read in English →</a></p>
+</footer>
+
+</main>
+</div>
+</body>
+</html>
