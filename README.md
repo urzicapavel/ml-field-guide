@@ -1,8 +1,9 @@
-# Machine Learning, Actually
+# Machine Learning, Actually · Machine Learning, pe bune
 
 A field guide to machine learning — what it is, where it pays, how a project actually goes,
 what breaks, and what to read next.
 
-**Read it here: https://urzicapavel.github.io/ml-field-guide/**
+- **English:** https://urzicapavel.github.io/ml-field-guide/
+- **Română:** https://urzicapavel.github.io/ml-field-guide/ro/
 
-Single static HTML file. No build step, no dependencies beyond Google Fonts.
+Two static HTML files. No build step, no dependencies beyond Google Fonts.
